@@ -183,7 +183,13 @@ class Bot:
         if button and msg["chat"]["type"] == "private":
             r["reply_markup"] = {"inline_keyboard": [[{"text": "🗺 Открыть карту", "web_app": {"url": SITE}}]]}
         elif button:
-            r["reply_markup"] = {"inline_keyboard": [[{"text": "🗺 Открыть сайт", "url": SITE}]]}
+            if self.state.get("main_app") and self.state.get("username"):
+                r["reply_markup"] = {"inline_keyboard": [[{"text": "🗺 Открыть карту", "url": f"https://t.me/{self.state['username']}?startapp"}]]}
+            else:
+                r["reply_markup"] = {"inline_keyboard": [[{"text": "🗺 Открыть сайт", "url": SITE}]]}
+        if getattr(self, "pin_next", False):
+            r["pin"] = True
+            self.pin_next = False
         self.replies.append(r)
 
     HELP = ("🐀 Я добавляю места на сайт «Путешествие крысы».\n\n"
@@ -215,6 +221,7 @@ class Bot:
                 if uid == st.get("owner"):
                     st["home"] = {"chat": here[0], "thread": here[1]}
                     self.changed = True
+                    self.pin_next = True
                     self.reply(msg, "🐀 Нора обустроена! В этой теме можно присылать фото мест с подписью «Название; дата; описание» "
                                     "и геопозицию — всё попадёт на карту.", button=True)
                 return
@@ -361,6 +368,14 @@ class Bot:
 
     def run(self):
         try:
+            me = api("getMe")
+            self.state["username"] = me.get("username")
+            if bool(me.get("has_main_web_app")) != bool(self.state.get("main_app")):
+                self.state["main_app"] = bool(me.get("has_main_web_app"))
+                print("Главное мини-приложение:", self.state["main_app"])
+        except Exception as e:
+            print("getMe не удался:", e)
+        try:
             self.setup()
         except Exception as e:
             print("Настройка бота не удалась (повторю в следующий раз):", e)
@@ -405,7 +420,13 @@ class Bot:
 def send_replies():
     for r in load(REPLIES, []):
         try:
-            api(r.pop("method", "sendMessage"), **r)
+            pin = r.pop("pin", False)
+            res = api(r.pop("method", "sendMessage"), **r)
+            if pin and isinstance(res, dict):
+                try:
+                    api("pinChatMessage", chat_id=r["chat_id"], message_id=res["message_id"], disable_notification=True)
+                except Exception as e:
+                    print("Не закрепилось:", e)
         except Exception as e:
             print("Не отправлен ответ:", e)
     if os.path.exists(REPLIES):
