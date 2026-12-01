@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://core-renderer-tiles.maps.yandex.net">
+<link rel="dns-prefetch" href="https://core-renderer-tiles.maps.yandex.net">
+<link rel="preconnect" href="https://server.arcgisonline.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐀%3C/text%3E%3C/svg%3E">
 <title>__TITLE__</title>
 <style>
@@ -56,7 +59,8 @@ a{color:inherit}
 .aurora i:nth-child(3){left:60%;top:30%;width:40%;height:35%;background:#ff4f8b;opacity:.6;animation-duration:19s;animation-delay:-8s}
 @keyframes float{0%{transform:translate(0,0) rotate(0) scale(1)}100%{transform:translate(8%,10%) rotate(12deg) scale(1.2)}}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero-in{position:relative;z-index:2;padding:96px 0 140px;width:100%}
+.hero-in{position:relative;z-index:2;padding-top:96px;padding-bottom:150px;width:100%}
+@media (max-width:600px){.hero-in{padding-top:72px}.hero h1{margin:16px 0 14px}.lead{margin-bottom:22px}.btn{padding:12px 18px}}
 .kicker{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px;letter-spacing:.02em}
 .hero h1{font-size:clamp(46px,10vw,124px);line-height:.95;margin:22px 0 18px;letter-spacing:-.03em;font-weight:800}
 .hero h1 span{display:inline-block;background:linear-gradient(90deg,#ff8aa0,#ffd36e,#6ff0c4,#9d8cff,#ff8aa0);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
@@ -74,8 +78,8 @@ a{color:inherit}
 .trail .rat span{display:inline-block;animation:hop .35s ease-in-out infinite alternate}
 @keyframes hop{to{transform:translateY(-6px) rotate(-4deg)}}
 .scroll-hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:2;font-size:13px;opacity:.7;letter-spacing:.08em;text-transform:uppercase}
-.tg .scroll-hint{display:none}
-.theme-btn{position:fixed;top:14px;right:14px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--shadow);font-size:19px;display:grid;place-items:center}
+.tg .scroll-hint,.tg .theme-btn{display:none}
+.theme-btn{position:absolute;top:14px;right:14px;z-index:50;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--shadow);font-size:19px;display:grid;place-items:center}
 
 /* ---------- цифры ---------- */
 .stats{position:relative;z-index:3;margin-top:-48px}
@@ -88,7 +92,13 @@ a{color:inherit}
 
 /* ---------- маршрут ---------- */
 section{scroll-margin-top:10px}
-.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:72px 0 22px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:64px 0 18px}
+@media (max-width:600px){.sec-head{margin:44px 0 14px}.sec-head p{font-size:14px}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,.9,.3,1)}.rv.in{opacity:1;transform:none}
+.pin .b{animation:drop .7s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--k,0) * 45ms + .2s)}
+@keyframes drop{from{translate:0 -34px;opacity:0}}
+.gallery button{opacity:0;transform:translateY(16px) scale(.96)}.gallery button.in{opacity:1;transform:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.stat b{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.stat:hover b{transform:scale(1.08)}
 .sec-head h2{font-size:clamp(30px,4.5vw,48px);line-height:1;margin:0;letter-spacing:-.02em}
 .sec-head p{margin:6px 0 0;color:var(--muted)}
 .route-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -125,15 +135,17 @@ section{scroll-margin-top:10px}
 .pin.active::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:6px;margin-left:-7px;border-radius:50%;background:rgba(0,0,0,.25)}
 .rat-marker{position:absolute;font-size:34px;transform:translate(-50%,-70%) scaleX(-1);pointer-events:none;z-index:8;display:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .rat-marker.left{transform:translate(-50%,-70%)}
-.map-ui{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:10}
+.map-ui{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:13}
 .mbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--chip-ink);box-shadow:var(--shadow);font-size:18px;display:grid;place-items:center}
-.layers{position:absolute;left:12px;top:12px;z-index:10;display:flex;background:var(--chip);border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);padding:3px}
+.layers{position:absolute;left:12px;top:12px;z-index:13;display:flex;background:var(--chip);border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);padding:3px}
 .layers button{border:0;background:none;padding:7px 11px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
 .layers button.on{background:var(--accent);color:#fff}
-.chips{position:absolute;left:12px;right:64px;bottom:12px;z-index:10;display:flex;gap:6px;flex-wrap:wrap}
+.chips{position:absolute;left:12px;right:64px;bottom:12px;z-index:10;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}.chip:active{transform:scale(.94)}
 .chip{border:1px solid var(--line);background:var(--chip);color:var(--chip-ink);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;box-shadow:var(--shadow)}
 .chip.play{background:var(--ink);color:var(--bg);border-color:transparent}
-.scalebar{position:absolute;right:12px;bottom:14px;z-index:9;font-size:11px;color:var(--ink);text-align:center;text-shadow:0 0 3px var(--bg)}
+.scalebar{position:absolute;right:12px;bottom:56px;z-index:9;font-size:11px;color:var(--ink);text-align:center;text-shadow:0 0 3px var(--bg)}
 .scalebar i{display:block;height:6px;border:2px solid var(--ink);border-top:0;margin-top:2px;opacity:.7}
 .attrib{position:absolute;right:0;bottom:0;z-index:9;font-size:10px;padding:1px 6px;background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--muted);border-top-left-radius:6px}
 .attrib:empty{display:none}
@@ -146,36 +158,59 @@ section{scroll-margin-top:10px}
 .map-hint{position:absolute;inset:auto 0 60px 0;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;opacity:0;transition:opacity .4s;z-index:9}
 .map-hint.show{opacity:1}
 
-/* ---------- карточки ---------- */
-.timeline{list-style:none;margin:0;padding:0 0 0 28px;position:relative}
-.timeline::before{content:"";position:absolute;left:9px;top:12px;bottom:12px;width:2px;background:repeating-linear-gradient(to bottom,var(--accent) 0 6px,transparent 6px 14px);opacity:.5}
-.place{position:relative;margin:0 0 18px}
-.place::before{content:"";position:absolute;left:-25px;top:26px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent);transition:transform .3s,background .3s}
-.place.active::before{background:var(--accent);transform:scale(1.25)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s;opacity:0;transform:translateY(24px)}
-.card.in{opacity:1;transform:none;transition:opacity .6s,transform .6s,box-shadow .3s,border-color .3s}
-.place.active .card{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent),var(--shadow)}
-.card-body{padding:18px 20px 16px}
-.card-top{display:flex;gap:14px;align-items:flex-start}
-.emo{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,var(--accent) 12%,var(--bg2))}
-.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-bottom:3px}
-.num{font-weight:800;color:var(--accent)}
-.tag{padding:2px 9px;border-radius:999px;background:var(--bg2);border:1px solid var(--line)}
-.card h3{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.01em}
-.desc{margin:10px 0 0;color:var(--ink);opacity:.9;white-space:pre-line}
-.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:14px;border-radius:14px;overflow:hidden}
-.thumbs.c1{grid-template-columns:1fr}.thumbs.c2{grid-template-columns:1fr 1fr}.thumbs.c3{grid-template-columns:2fr 1fr 1fr}
-.thumbs button{border:0;padding:0;position:relative;aspect-ratio:1;background:var(--bg2);overflow:hidden}
-.thumbs.c1 button{aspect-ratio:16/9}.thumbs.c2 button{aspect-ratio:4/3}
-.thumbs img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
-.thumbs button:hover img{transform:scale(1.06)}
-.thumbs .more{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-weight:800;font-size:20px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.act{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink)}
-.act:hover{border-color:var(--accent);color:var(--accent)}
-.act.main{background:var(--accent);border-color:var(--accent);color:#fff}
-.act.main:hover{color:#fff;filter:brightness(1.08)}
-
+/* ---------- карточки: компактные, с анимациями ---------- */
+.timeline{list-style:none;margin:0;padding:0 0 0 26px;position:relative}
+.timeline::before{content:"";position:absolute;left:8px;top:18px;bottom:18px;width:2px;border-radius:2px;
+  background:linear-gradient(to bottom,var(--accent),var(--accent2),var(--teal));opacity:.35}
+.place{position:relative;margin:0 0 10px}
+.place::before{content:"";position:absolute;left:-23px;top:24px;width:12px;height:12px;border-radius:50%;background:var(--bg);
+  border:2.5px solid var(--accent);transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .3s;z-index:1}
+.place.active::before{background:var(--accent);transform:scale(1.35)}
+.place.active::after{content:"";position:absolute;left:-23px;top:24px;width:12px;height:12px;border-radius:50%;
+  background:var(--accent);animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{75%,100%{transform:scale(2.6);opacity:0}}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;
+  opacity:0;transform:translateX(28px) scale(.97);filter:blur(4px)}
+.card.in{opacity:1;transform:none;filter:none;transition:opacity .55s var(--d,0s),transform .6s cubic-bezier(.2,.9,.3,1.15) var(--d,0s),filter .5s var(--d,0s),box-shadow .3s,border-color .3s}
+.card.in:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,10,40,.06),0 18px 40px rgba(20,10,40,.14)}
+.card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(var(--accent),var(--accent2));transform:scaleY(0);transform-origin:top;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
+.place.active .card::before{transform:scaleY(1)}
+.place.active .card{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent),var(--shadow)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 16%,transparent),var(--shadow)}}
+.card-body{padding:12px 12px 12px 14px}
+.card-top{display:flex;gap:12px;align-items:center}
+.emo{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--bg2)),color-mix(in srgb,var(--accent2) 14%,var(--bg2)));transition:transform .4s cubic-bezier(.3,1.8,.5,1)}
+.card:hover .emo{transform:rotate(-10deg) scale(1.08)}
+.place.active .emo{animation:boing .7s cubic-bezier(.3,1.8,.5,1)}
+@keyframes boing{0%{transform:scale(1)}30%{transform:scale(1.25) rotate(8deg)}60%{transform:scale(.92) rotate(-6deg)}100%{transform:scale(1)}}
+.ct{min-width:0;flex:1}
+.meta{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:1px;white-space:nowrap;overflow:hidden}
+.num{font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.meta .dot{opacity:.5}
+.card h3{margin:0;font-size:17px;line-height:1.25;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.go{flex:none;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 13px;
+  font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--accent2)));
+  box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.go::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
+.go:hover{transform:translateY(-1px) scale(1.05)}
+.go:hover::after{left:130%}
+.go:active{transform:scale(.95)}
+.go i{font-style:normal;display:inline-block;transition:transform .3s}
+.go:hover i{animation:hop2 .5s ease-in-out}
+@keyframes hop2{40%{transform:translateY(-4px)}}
+.go.off{background:var(--bg2);color:var(--muted);box-shadow:none;cursor:default}
+.desc{margin:8px 0 0 58px;color:var(--ink);opacity:.85;font-size:14px;line-height:1.45;white-space:pre-line}
+.thumbs{display:flex;gap:6px;margin:10px 0 0 58px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.thumbs::-webkit-scrollbar{display:none}
+.thumbs button{flex:none;width:64px;height:64px;border:0;padding:0;position:relative;border-radius:12px;overflow:hidden;background:var(--bg2);
+  opacity:0;transform:scale(.8);transition:transform .25s}
+.card.in .thumbs button{animation:pop .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--d,0s) + .25s + var(--k,0) * 60ms)}
+@keyframes pop{to{opacity:1;transform:none}}
+.thumbs button:hover{transform:translateY(-2px) scale(1.06)!important}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .more{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff;font-weight:800;font-size:15px}
+@media (max-width:520px){.go span{display:none}.go{width:42px;height:42px;padding:0;justify-content:center;border-radius:50%}.go i{font-size:18px}.desc,.thumbs{margin-left:0}.card h3{font-size:16px}}
 /* ---------- галерея ---------- */
 .gallery{columns:4 240px;column-gap:12px}
 .gallery button{display:block;width:100%;margin:0 0 12px;border:0;padding:0;border-radius:16px;overflow:hidden;position:relative;break-inside:avoid;background:var(--bg2);box-shadow:var(--shadow)}
@@ -337,14 +372,23 @@ $('#heroTitle').innerHTML=(words.length?esc(words.join(' '))+'<br>':'')+'<span>'
 $('#kicker').textContent='📍 '+(S.subtitle||areas.join(' · '));
 $('#heroLead').textContent=S.lead||'';
 if(S.bot){const a=document.createElement('a');a.className='btn btn-ghost';a.href='https://t.me/'+encodeURIComponent(S.bot);a.target='_blank';a.rel='noopener';a.textContent='➕ Добавить место';document.querySelector('.hero .btns').appendChild(a);
-  const li=document.createElement('li');li.innerHTML='Или проще — с телефона: отправьте фото боту <a href="https://t.me/'+esc(S.bot)+'" target="_blank" rel="noopener"><code>@'+esc(S.bot)+'</code></a> с подписью «Название; дата; описание», потом геопозицию. Сайт обновится сам через 5–15 минут.';document.querySelector('#howto ol').prepend(li)}
+  const B='<a href="https://t.me/'+esc(S.bot)+'" target="_blank" rel="noopener"><code>@'+esc(S.bot)+'</code></a>';
+  document.querySelector('#howto ol').innerHTML=['Откройте бота '+B+' в Telegram (или тему «🐀 Путешествие крысы» в группе).',
+   'Отправьте фото с подписью <code>Название; дата; описание</code>. Если место с таким названием уже есть — фото добавится к нему.',
+   'Следом отправьте геопозицию: 📎 → Геопозиция. Можно сразу выбрать точку на карте — место получит её название.',
+   'Через 5–15 минут место появится на карте, а бот ответит. <code>/gde</code> — где крыса сейчас.'].map(t=>'<li>'+t+'</li>').join('')}
 if(DATA.cover){const h=$('.hero');h.classList.add('has-photo');const d=document.createElement('div');d.className='hero-photo';d.style.backgroundImage='url('+DATA.cover+')';h.prepend(d)}
 $('#stats').innerHTML=[
   [P.length,plural(P.length,'место','места','мест')],
   [fmtKm(km),'км по прямой между точками'],
   [areas.length||'—',plural(areas.length,'район','района','районов')],
   [photos.length,plural(photos.length,'фото','фото','фото')]
-].map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
+].map(s=>'<div class="stat"><b data-v="'+s[0]+'">'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
+(function(){const bs=[...document.querySelectorAll('.stat b')];if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const o=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;o.unobserve(e.target);const el=e.target,raw=el.dataset.v,num=parseFloat(raw.replace(/\s/g,'').replace(',','.'));
+    if(isNaN(num))return;const dec=/,/.test(raw)?1:0,t0=performance.now(),D=1100;
+    (function f(t){const k=Math.min(1,(t-t0)/D),v=num*(1-Math.pow(1-k,3));el.textContent=dec?v.toFixed(1).replace('.',','):Math.round(v).toLocaleString('ru-RU');if(k<1)requestAnimationFrame(f);else el.textContent=raw})(t0)}),{threshold:.6});
+  bs.forEach(b=>o.observe(b))})();
 $('#routeSub').textContent=P.length+' '+plural(P.length,'остановка','остановки','остановок')+' по порядку из таблицы. Нажмите на метку или карточку.';
 $('#foot').innerHTML=esc(S.footer||'')+(S.footer?'<br>':'')+'Сайт собран '+esc(DATA.built);
 
@@ -357,18 +401,19 @@ $('#foot').innerHTML=esc(S.footer||'')+(S.footer?'<br>':'')+'Сайт собра
 /* ---------- карточки ---------- */
 const tl=$('#timeline');
 tl.innerHTML=P.map((p,i)=>{
-  const ph=p.photos, n=ph.length, show=ph.slice(0,4), cls=n>=4?'':' c'+n;
-  const th=n?'<div class="thumbs'+cls+'">'+show.map((x,j)=>'<button data-ph="'+i+':'+j+'" aria-label="Открыть фото"><img loading="lazy" src="'+x.src+'" alt="">'+(j===3&&n>4?'<span class="more">+'+(n-4)+'</span>':'')+'</button>').join('')+'</div>':'';
-  const geo=p.lat!=null;
-  return '<li class="place" id="p'+i+'" data-i="'+i+'"><article class="card"><div class="card-body">'+
-   '<div class="card-top"><div class="emo">'+esc(p.icon||'📍')+'</div><div style="min-width:0">'+
-   '<div class="meta"><span class="num">№ '+esc(p.n)+'</span>'+(p.date?'<span class="tag">🗓 '+esc(p.date)+'</span>':'')+(p.area?'<span class="tag">'+esc(p.area)+'</span>':'')+'</div>'+
-   '<h3>'+esc(p.title)+'</h3></div></div>'+
+  const ph=p.photos, n=ph.length, show=ph.slice(0,6);
+  const th=n?'<div class="thumbs">'+show.map((x,j)=>'<button data-ph="'+i+':'+j+'" style="--k:'+j+'" aria-label="Открыть фото"><img loading="lazy" src="'+x.src+'" alt="">'+(j===5&&n>6?'<span class="more">+'+(n-6)+'</span>':'')+'</button>').join('')+'</div>':'';
+  const geo=p.lat!=null, meta=[p.area,p.date].filter(Boolean).map(esc).join('<span class="dot">•</span>');
+  return '<li class="place" id="p'+i+'" data-i="'+i+'"><article class="card" style="--d:'+((i%5)*70)+'ms"'+(geo?' data-go="'+i+'" tabindex="0"':'')+'><div class="card-body">'+
+   '<div class="card-top"><div class="emo">'+esc(p.icon||'📍')+'</div><div class="ct">'+
+   '<div class="meta"><span class="num">№'+esc(p.n)+'</span>'+(meta?'<span class="dot">•</span>'+meta:'')+'</div>'+
+   '<h3>'+esc(p.title)+'</h3></div>'+
+   (geo?'<button class="go" data-go="'+i+'" aria-label="Показать на карте"><i>📍</i><span>На карте</span></button>':'<span class="go off" title="Нет координат">⚠️</span>')+'</div>'+
    (p.desc?'<p class="desc">'+esc(p.desc)+'</p>':'')+th+
-   '<div class="actions">'+(geo?'<button class="act main" data-go="'+i+'">📍 На карте</button><a class="act" target="_blank" rel="noopener" href="https://yandex.ru/maps/?pt='+p.lon+','+p.lat+'&z=17&l=map">Яндекс Карты ↗</a><a class="act" target="_blank" rel="noopener" href="https://earth.google.com/web/@'+p.lat+','+p.lon+',300a,800d,35y,0h,45t,0r">Google Earth ↗</a>':'<span class="act">⚠️ нет координат</span>')+'</div>'+
   '</div></article></li>'}).join('');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 tl.querySelectorAll('.card').forEach(c=>io.observe(c));
+document.querySelectorAll('.sec-head,.empty,.howto').forEach(el=>{el.classList.add('rv');io.observe(el)});
 
 /* ---------- галерея ---------- */
 const gal=$('#gallery');
@@ -378,7 +423,7 @@ if(photos.length){
   gal.innerHTML=photos.map((x,k)=>'<button data-g="'+k+'"><img loading="lazy" src="'+x.src+'" width="'+x.w+'" height="'+x.h+'" alt=""><figcaption>'+esc(P[x.place].icon||'')+' '+esc(P[x.place].title)+'</figcaption></button>').join('');
 }else{
   $('#galSub').textContent='Пока пусто — самое время это исправить';
-  gal.innerHTML='<div class="empty"><div class="big">📸🐀</div><div><h3>Фото пока нет</h3><p>Положите снимки в папку <code>Фото</code> → папку с названием места (например, <code>Фото/'+esc(P[0]?P[0].title:'Офис')+'</code>) и дважды щёлкните <code>Обновить сайт.command</code>. Подойдут JPG, PNG и HEIC с iPhone.</p></div></div>';
+  gal.innerHTML='<div class="empty"><div class="big">📸🐀</div><div><h3>Фото пока нет</h3><p>'+(S.bot?'Пришлите фото боту <a href="https://t.me/'+esc(S.bot)+'" target="_blank" rel="noopener"><code>@'+esc(S.bot)+'</code></a> с подписью — названием места, например <code>'+esc(P[0]?P[0].title:'Офис ДИ')+'</code>. Через 5–15 минут оно появится здесь.':'Положите снимки в папку <code>Фото</code> → папку с названием места и дважды щёлкните <code>Обновить сайт.command</code>.')+'</p></div></div>';
 }
 
 /* ---------- лайтбокс ---------- */
@@ -392,6 +437,7 @@ $('#lb').addEventListener('click',e=>{if(e.target.id==='lb')lbClose()});
 addEventListener('keydown',e=>{if(!$('#lb').classList.contains('open'))return;if(e.key==='Escape')lbClose();if(e.key==='ArrowLeft')lbStep(-1);if(e.key==='ArrowRight')lbStep(1)});
 let tsx=null;$('#lb').addEventListener('touchstart',e=>tsx=e.touches[0].clientX,{passive:true});
 $('#lb').addEventListener('touchend',e=>{if(tsx==null)return;const dx=e.changedTouches[0].clientX-tsx;if(Math.abs(dx)>50)lbStep(dx<0?1:-1);tsx=null});
+gal.querySelectorAll('button').forEach((b,k)=>{b.style.transitionDelay=(k%4)*70+'ms';io.observe(b)});
 gal.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)lbOpen(photos,+b.dataset.g)});
 
 /* ================= карта ================= */
@@ -425,32 +471,49 @@ function fit(ws,pad,maxZ){ if(!ws.length)return; size(); let a=Infinity,b=Infini
 function setView(v){cx=v.x;cy=v.y;z=v.z;render()}
 let anim=null;
 function flyTo(v,ms){ return new Promise(done=>{ if(!v)return done(); cancelAnimationFrame(anim); const s={x:cx,y:cy,z:z},t0=performance.now(); ms=ms||700;
-  const step=t=>{let k=Math.min(1,(t-t0)/ms);k=k<.5?4*k*k*k:1-(-2*k+2)**3/2; cx=s.x+(v.x-s.x)*k;cy=s.y+(v.y-s.y)*k;z=s.z+(v.z-s.z)*k;render();if(k<1)anim=requestAnimationFrame(step);else done()}; anim=requestAnimationFrame(step)})}
+  const far=Math.abs(v.z-z)>.6; busy=far;clearTimeout(busyT);
+  const step=t=>{let k=Math.min(1,(t-t0)/ms);k=k<.5?4*k*k*k:1-(-2*k+2)**3/2; cx=s.x+(v.x-s.x)*k;cy=s.y+(v.y-s.y)*k;z=s.z+(v.z-s.z)*k;if(k>=1&&far)busy=false;render();if(k<1)anim=requestAnimationFrame(step);else done()}; anim=requestAnimationFrame(step)})}
 
 /* подложка-тайлы */
 const tileCache=new Map(); let lastStyle='';
+/* Пока камера летит или масштаб меняется колесом/щипком — новые плитки не запрашиваем (они сразу устареют),
+   показываем уже загруженные, растянутые. Плитки грузятся от центра экрана к краям; старые держим, пока не догрузятся новые. */
+let busy=false,busyT=0;
+function settle(ms){busy=true;clearTimeout(busyT);busyT=setTimeout(()=>{busy=false;drawTiles()},ms||180)}
 function drawTiles(){
   const Lr=src(); mapEl.classList.toggle('layer-sat',layer==='sat');
   const style=layer+(isDark()?'d':'l')+(Lr&&Lr.ya?'y':''); if(style!==lastStyle){tilesEl.innerHTML='';tileCache.clear();lastStyle=style}
   $('#attrib').textContent=Lr?Lr.attr:'';
   if(!Lr)return;
-  const tz=Math.max(0,Math.min(Lr.max(),Math.round(z))), sc=2**(z-tz), ts=T*sc, n=2**tz;
+  const tz=Math.max(0,Math.min(Lr.max(),Math.round(z))), sc=2**(z-tz), n=2**tz;
   const x0=Math.floor(((cx*2**tz)-vw/2/sc)/T), x1=Math.floor(((cx*2**tz)+vw/2/sc)/T);
-  let y0=Math.floor(((cy*2**tz)-vh/2/sc)/T), y1=Math.floor(((cy*2**tz)+vh/2/sc)/T);
-  if(Lr.ell){const k=2**z,top=unproj(cx,cy-vh/2/k).lat,bot=unproj(cx,Math.min(T-1e-9,cy+vh/2/k)).lat;y0=Math.floor(latToEllYn(top)*n);y1=Math.floor(latToEllYn(bot)*n)}
+  let y0=Math.floor(((cy*2**tz)-vh/2/sc)/T), y1=Math.floor(((cy*2**tz)+vh/2/sc)/T), ccy=cy*n/T;
+  if(Lr.ell){const k=2**z,top=unproj(cx,cy-vh/2/k).lat,bot=unproj(cx,Math.min(T-1e-9,cy+vh/2/k)).lat;y0=Math.floor(latToEllYn(top)*n);y1=Math.floor(latToEllYn(bot)*n);ccy=latToEllYn(unproj(cx,cy).lat)*n}
+  const ccx=cx*n/T, list=[];
+  for(let ty=Math.max(0,y0);ty<=Math.min(n-1,y1);ty++)for(let tx=x0;tx<=x1;tx++)list.push([tx,ty]);
+  list.sort((a,b)=>((a[0]+.5-ccx)**2+(a[1]+.5-ccy)**2)-((b[0]+.5-ccx)**2+(b[1]+.5-ccy)**2));
   const need=new Set(); let allLoaded=true;
-  for(let ty=Math.max(0,y0);ty<=Math.min(n-1,y1);ty++)for(let tx=x0;tx<=x1;tx++){
+  for(const [tx,ty] of list){
     const wx=((tx%n)+n)%n, key=tz+'/'+wx+'/'+ty; need.add(key); let im=tileCache.get(key);
-    if(!im){im=document.createElement('div');im.className='tile';im.style.opacity=0;
-      Lr.url(wx,ty,tz).forEach((u,q)=>{const g=new Image();g.decoding='async';g.alt='';if(!q){g.onload=()=>{im.style.opacity=1;im._ok=1;if(Lr.ya)yaFail=-99;drawTiles()};g.onerror=()=>{im._ok=1;if(Lr.ya&&yaFail>=0&&++yaFail>=4)render()}}g.src=u;im.appendChild(g)});
+    if(!im){
+      if(busy){allLoaded=false;continue}
+      im=document.createElement('div');im.className='tile';im.style.opacity=0;
+      Lr.url(wx,ty,tz).forEach((u,q)=>{const g=new Image();g.decoding='async';g.alt='';if(!q){g.fetchPriority='high';g.onload=()=>{im.style.opacity=1;im._ok=1;if(Lr.ya)yaFail=-99;drawTiles()};g.onerror=()=>{im._ok=1;if(Lr.ya&&yaFail>=0&&++yaFail>=4)render()}}g.src=u;im.appendChild(g)});
       im._z=tz;im._x=tx;im._y=ty;im._ell=!!Lr.ell;tileCache.set(key,im);tilesEl.appendChild(im)}
     if(!im._ok)allLoaded=false;
   }
-  tileCache.forEach((im,key)=>{ if(need.has(key)||Math.abs(im._z-tz)<=1&&!allLoaded){const k2=2**(z-im._z),nn=2**im._z;const s=toS({x:im._x*T/nn,y:im._y*T/nn});
-      let top=s.y,h=T*k2;
-      if(im._ell){const yt=proj(ellYnToLat(im._y/nn),0).y,yb=proj(ellYnToLat((im._y+1)/nn),0).y;top=toS({x:0,y:yt}).y;h=(yb-yt)*2**z}
-      im.style.left=s.x+'px';im.style.top=top+'px';im.style.width=(T*k2+.5)+'px';im.style.height=(h+.5)+'px';im.style.zIndex=need.has(key)?2:1;im.style.display=''}
-    else if(allLoaded||Math.abs(im._z-tz)>1){im.remove();tileCache.delete(key)} });
+  tileCache.forEach((im,key)=>{
+    const cur=need.has(key);
+    if(!cur&&allLoaded){im.remove();tileCache.delete(key);return}
+    const k2=2**(z-im._z),nn=2**im._z,s=toS({x:im._x*T/nn,y:im._y*T/nn});
+    let top=s.y,h=T*k2;
+    if(im._ell){const yt=proj(ellYnToLat(im._y/nn),0).y,yb=proj(ellYnToLat((im._y+1)/nn),0).y;top=toS({x:0,y:yt}).y;h=(yb-yt)*2**z}
+    const w=T*k2, vis=s.x<vw&&s.x+w>0&&top<vh&&top+h>0;
+    if(!vis&&!cur){im.style.display='none';return}
+    im.style.display='';im.style.left=s.x+'px';im.style.top=top+'px';im.style.width=(w+.5)+'px';im.style.height=(h+.5)+'px';
+    im.style.zIndex=cur?3:(im._z>tz?2:1);  /* пока новые не пришли — под ними старые: сначала более чёткие */
+  });
+  if(tileCache.size>400){[...tileCache.entries()].filter(([k])=>!need.has(k)).sort((a,b)=>Math.abs(b[1]._z-tz)-Math.abs(a[1]._z-tz)).slice(0,tileCache.size-300).forEach(([k,im])=>{im.remove();tileCache.delete(k)})}
 }
 /* линия маршрута: плавные дуги между точками (в мировых координатах) */
 function ctrl(a,b,i){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,s=(i%2?1:-1)*.18;return{x:mx-dy*s,y:my+dx*s}}
@@ -473,7 +536,7 @@ function drawVec(){
   $('#scalebar').innerHTML=(m>=1000?(m/1000)+' км':m+' м')+'<i style="width:'+(m/mpp)+'px"></i>';
 }
 /* метки */
-pinsEl.innerHTML=P.map((p,i)=>p.lat==null?'':'<button class="pin" data-i="'+i+'" aria-label="'+esc(p.n+'. '+p.title)+'"><span class="b"><i data-n="'+esc(p.n)+'">'+esc(p.icon||'📍')+'</i></span><span class="n">'+esc(p.n)+'</span></button>').join('');
+pinsEl.innerHTML=P.map((p,i)=>p.lat==null?'':'<button class="pin" data-i="'+i+'" style="--k:'+i+'" aria-label="'+esc(p.n+'. '+p.title)+'"><span class="b"><i data-n="'+esc(p.n)+'">'+esc(p.icon||'📍')+'</i></span><span class="n">'+esc(p.n)+'</span></button>').join('');
 const pinEls=[...pinsEl.querySelectorAll('.pin')];
 function drawPins(){
   mapEl.classList.toggle('small',z<13.3);
@@ -498,22 +561,23 @@ function select(i,opts){
 }
 pinsEl.addEventListener('click',e=>{const b=e.target.closest('.pin');if(b&&!moved)select(+b.dataset.i,{card:innerWidth>900})});
 tl.addEventListener('click',e=>{
-  const g=e.target.closest('[data-go]'); if(g){select(+g.dataset.go,{fly:true}); if(innerWidth<=900)mapEl.scrollIntoView({behavior:'smooth',block:'center'}); return}
-  const t=e.target.closest('[data-ph]'); if(t){const [i,j]=t.dataset.ph.split(':').map(Number);lbOpen(P[i].photos.map(x=>({...x,place:i})),j)}
+  const t=e.target.closest('[data-ph]'); if(t){const [i,j]=t.dataset.ph.split(':').map(Number);lbOpen(P[i].photos.map(x=>({...x,place:i})),j);return}
+  const g=e.target.closest('[data-go]'); if(g){select(+g.dataset.go,{fly:true}); if(innerWidth<=900)mapEl.scrollIntoView({behavior:'smooth',block:'center'})}
 });
+tl.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-go]')){e.preventDefault();e.target.click()}});
 
 /* перетаскивание и масштаб */
 let ptrs=new Map(),last=null,moved=false,pinch=null;
 mapEl.addEventListener('pointerdown',e=>{if(e.target.closest('.layers,.map-ui,.chips'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:z}}last={x:e.clientX,y:e.clientY};mapEl.setPointerCapture(e.pointerId)});
 mapEl.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const r=mapEl.getBoundingClientRect();zoomAt(pinch.z+Math.log2(d/pinch.d),(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);moved=true;return}
+  if(ptrs.size===2&&pinch){settle(220);const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const r=mapEl.getBoundingClientRect();zoomAt(pinch.z+Math.log2(d/pinch.d),(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);moved=true;return}
   const dx=e.clientX-last.x,dy=e.clientY-last.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;if(!moved)return;
-  mapEl.classList.add('dragging');cancelAnimationFrame(anim);const k=2**z;cx-=dx/k;cy-=dy/k;last={x:e.clientX,y:e.clientY};render()});
+  mapEl.classList.add('dragging');cancelAnimationFrame(anim);if(busy&&!pinch){busy=false;clearTimeout(busyT)}const k=2**z;cx-=dx/k;cy-=dy/k;last={x:e.clientX,y:e.clientY};render()});
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)mapEl.classList.remove('dragging');const v=[...ptrs.values()][0];if(v)last=v};
 mapEl.addEventListener('pointerup',up);mapEl.addEventListener('pointercancel',up);
 function zoomAt(nz,sx,sy){nz=Math.max(3,Math.min(19,nz));const k0=2**z,k1=2**nz;const wx=cx+(sx-vw/2)/k0,wy=cy+(sy-vh/2)/k0;z=nz;cx=wx-(sx-vw/2)/k1;cy=wy-(sy-vh/2)/k1;render()}
-mapEl.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);const r=mapEl.getBoundingClientRect();zoomAt(z-e.deltaY*(e.deltaMode?0.05:0.0025),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+mapEl.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);settle(200);const r=mapEl.getBoundingClientRect();zoomAt(z-e.deltaY*(e.deltaMode?0.05:0.0025),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 mapEl.addEventListener('dblclick',e=>{const r=mapEl.getBoundingClientRect();zoomAt(z+1,e.clientX-r.left,e.clientY-r.top)});
 $('#zin').onclick=()=>flyTo({x:cx,y:cy,z:Math.min(19,z+1)},300);
 $('#zout').onclick=()=>flyTo({x:cx,y:cy,z:Math.max(3,z-1)},300);
@@ -566,6 +630,7 @@ window.__map={refreshTiles(){lastStyle='';render()}};
 let touched=false; ['pointerdown','wheel'].forEach(ev=>mapEl.addEventListener(ev,e=>{if(!e.target.closest('.layers'))touched=true},{passive:true}));
 tl.addEventListener('click',()=>touched=true);
 let lastW=0; new ResizeObserver(()=>{const w=mapEl.clientWidth+'x'+mapEl.clientHeight;if(w===lastW)return;lastW=w;if(!touched&&!rat.on)setView(fitAll());else render()}).observe(mapEl);
+{const v0=fitAll();if(v0){cx=v0.x;cy=v0.y;z=v0.z}}  /* камера сразу на маршруте — без лишних плиток с края света */
 setLayer(LAYERS[layer]!==undefined?layer:'ya');
 setView(fitAll()||{x:proj(69.35,88.2).x,y:proj(69.35,88.2).y,z:11});
 })();
