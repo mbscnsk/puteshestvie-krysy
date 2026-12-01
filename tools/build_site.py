@@ -51,8 +51,8 @@ def build(inline_path=None):
 
     out = []
     for p in places:
-        q = {k: p.get(k) for k in ("n", "title", "date", "desc", "icon", "lat", "lon")}
-        for k in ("n", "title", "date", "desc", "icon"):
+        q = {k: p.get(k) for k in ("id", "n", "title", "date", "desc", "icon", "lat", "lon")}
+        for k in ("id", "n", "title", "date", "desc", "icon"):
             q[k] = "" if q[k] is None else str(q[k])
         q["photos"] = [{"src": photo_src(ph), "w": ph.get("w", 4), "h": ph.get("h", 3)}
                        for ph in p.get("photos", []) if os.path.exists(os.path.join(ROOT, ph["src"]))]
@@ -69,6 +69,8 @@ def build(inline_path=None):
         "site": {k: settings.get(k, "") for k in ("title", "subtitle", "lead", "footer", "bot")},
         "places": out, "labels": regions,
         "cover": (photo_src({"src": cover}) if cover else None),
+        "game": load("game.json", None),
+        "history": load("history.json", [])[-80:],
         "built": datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc).astimezone(
             datetime.timezone(datetime.timedelta(hours=7))).strftime("%d.%m.%Y %H:%M"),  # время Норильска
     }

@@ -49,6 +49,32 @@ def api(method, **params):
     return res["result"]
 
 
+def api_upload(method, fields, file_field, path):
+    """Отправка файла (фото находки) в Telegram."""
+    import uuid
+    bnd = uuid.uuid4().hex
+    parts = []
+    for k, v in fields.items():
+        v = json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else str(v)
+        parts.append(f'--{bnd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    with open(path, "rb") as f:
+        data = f.read()
+    parts.append(f'--{bnd}\r\nContent-Disposition: form-data; name="{file_field}"; filename="rat.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + data + b"\r\n")
+    parts.append(f"--{bnd}--\r\n".encode())
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{method}", data=b"".join(parts),
+                                 headers={"Content-Type": f"multipart/form-data; boundary={bnd}"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            res = json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        try:
+            desc = json.loads(e.read().decode()).get("description", "")
+        except Exception:
+            desc = ""
+        raise RuntimeError(f"{method}: {e.code} {desc}") from None
+    return res["result"]
+
+
 def load(path, default):
     try:
         with open(path, encoding="utf-8") as f:
@@ -93,6 +119,64 @@ def parse_coords(s):
     return None
 
 
+def exif_gps(im):
+    """Координаты из EXIF фото (есть, только если фото отправлено файлом)."""
+    try:
+        g = im.getexif().get_ifd(0x8825)
+        if not g or 2 not in g or 4 not in g:
+            return None
+        conv = lambda v: float(v[0]) + float(v[1]) / 60 + float(v[2]) / 3600
+        lat, lon = conv(g[2]), conv(g[4])
+        if str(g.get(1, "N")).strip("b'\"").upper().startswith("S"):
+            lat = -lat
+        if str(g.get(3, "E")).strip("b'\"").upper().startswith("W"):
+            lon = -lon
+        if abs(lat) < 1e-6 and abs(lon) < 1e-6:
+            return None
+        return round(lat, 6), round(lon, 6)
+    except Exception:
+        return None
+
+
+SHORT_LINK = re.compile(r"https?://(?:maps\.app\.goo\.gl|goo\.gl/maps|g\.co/kgs|yandex\.(?:ru|com)/maps/-|ya\.cc)/\S+")
+
+
+def coords_from_text(text):
+    """Координаты из текста или ссылки на карту; короткие ссылки Google/Яндекс Карт раскрываем."""
+    if not text:
+        return None
+    c = parse_coords(text)
+    if c:
+        return c
+    for part in re.split(r"[;\n ]+", text):
+        c = parse_coords(part)
+        if c:
+            return c
+    m = SHORT_LINK.search(text)
+    if not m:
+        return None
+    try:
+        req = urllib.request.Request(m.group(0), headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            final = r.geturl()
+            body = r.read(300000).decode("utf-8", "ignore")
+    except Exception as e:
+        print("Не раскрылась ссылка на карту:", e)
+        return None
+    c = parse_coords(final)
+    if c:
+        return c
+    for pat, prefix in ((r"(?:ll|pt)=-?\d+\.\d+(?:%2C|,)-?\d+\.\d+", "https://yandex.ru/maps/?"),
+                        (r"!3d-?\d+\.\d+!4d-?\d+\.\d+", "https://google.com/maps/"),
+                        (r"@-?\d+\.\d+,-?\d+\.\d+", "https://google.com/maps/")):
+        mm = re.search(pat, body)
+        if mm:
+            c = parse_coords(prefix + mm.group(0))
+            if c:
+                return c
+    return None
+
+
 def parse_caption(text):
     """«Название; дата; описание; координаты» (разделитель — «;» или новая строка). Координаты можно в любом месте."""
     parts = [p.strip() for p in re.split(r"[;\n]", text or "") if p.strip()]
@@ -130,6 +214,21 @@ class Bot:
         self.state = load(STATE, {"offset": 0, "owner": None, "allowed": [], "names": {}, "last": {}, "groups": {}})
         self.replies = []
         self.changed = False
+        self.history = load(os.path.join(DATA, "history.json"), [])
+        self.who = ""
+        from game import Game
+        self.game = Game(self)
+
+    def log(self, icon, text, place=None, kind=""):
+        """Короткая история: кто что добавил/спрятал/нашёл. Похожие подряд события склеиваются."""
+        now = int(time.time())
+        last = self.history[-1] if self.history else None
+        if last and kind and last.get("kind") == kind and last.get("place") == place and last.get("who") == self.who and now - last["t"] < 1800:
+            last["n"] = last.get("n", 1) + 1
+            last["t"] = now
+            return
+        self.history.append({"t": now, "icon": icon, "text": text, "who": self.who, "place": place, "kind": kind})
+        self.history = self.history[-300:]
 
     # ---------- места
     def by_title(self, title):
@@ -154,11 +253,13 @@ class Bot:
              "lat": coords[0] if coords else None, "lon": coords[1] if coords else None,
              "icon": "📍", "show": True, "photos": [], "from_telegram": msg["from"].get("first_name", "")}
         self.places.append(p)
+        self.log("📍", f"добавил(а) место «{title}»", pid, "place")
         self.changed = True
         return p
 
     # ---------- фото
     def add_photo(self, place, file_id, unique_id):
+        self.last_gps = None
         rel = f"photos/{place['id']}/tg_{unique_id}.jpg"
         if any(ph["src"] == rel for ph in place["photos"]):
             return False
@@ -173,7 +274,9 @@ class Bot:
                 pillow_heif.register_heif_opener()
             except ImportError:
                 pass
-            im = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
+            im0 = Image.open(io.BytesIO(raw))
+            self.last_gps = exif_gps(im0)
+            im = ImageOps.exif_transpose(im0).convert("RGB")
             im.thumbnail((SIZE, SIZE))
             os.makedirs(os.path.dirname(path), exist_ok=True)
             im.save(path, "JPEG", quality=QUALITY, optimize=True, progressive=True)
@@ -183,6 +286,7 @@ class Bot:
             w, h = Image.open(path).size
         place["photos"].append({"src": rel, "w": w, "h": h})
         self.changed = True
+        self.log("📸", f"добавил(а) фото к «{place['title']}»", place["id"], "photo")
         return True
 
     # ---------- ответы
@@ -202,7 +306,8 @@ class Bot:
 
     HELP = ("🐀 Я добавляю места на сайт «Путешествие крысы».\n\n"
             "• Фото с подписью «Название; дата; описание» — новое место. Если место с таким названием уже есть, фото добавится к нему.\n"
-            "• Потом отправьте геопозицию (📎 → Геопозиция) — она станет точкой этого места.\n"
+            "• Потом отправьте геопозицию (📎 → Геопозиция) — она станет точкой этого места. Уже не на месте? Пришлите ссылку из Яндекс или Google Карт или координаты.\n"
+            "• Фото, отправленное ФАЙЛОМ (📎 → Файл), приносит свою геометку — точка поставится сама.\n"
             "• Можно выбрать место прямо на карте в 📎 → Геопозиция — создастся место с его названием.\n"
             "• Текстом: «Название; дата; описание; 69.34, 88.21».\n\n"
             "Сайт обновляется через 5–15 минут после сообщения.\n/list — все места, /site — открыть карту, /gde — где крыса сейчас.")
@@ -215,12 +320,45 @@ class Bot:
         st = self.state
         uid = str(msg["from"]["id"])
         st["names"][uid] = (msg["from"].get("first_name", "") + " " + msg["from"].get("last_name", "")).strip()
+        self.who = st["names"][uid] or ("@" + msg["from"].get("username", ""))
         text = msg.get("text") or ""
         private = msg["chat"]["type"] == "private"
         if not st.get("owner") and private:
             st["owner"] = uid
             st["allowed"] = [uid]
             self.changed = True
+        G = self.game
+        cmd = text.split("@")[0].strip().lower()
+        img = None
+        if msg.get("photo"):
+            img = (msg["photo"][-1]["file_id"], msg["photo"][-1]["file_unique_id"])
+        elif msg.get("document") and str(msg["document"].get("mime_type", "")).startswith("image/"):
+            img = (msg["document"]["file_id"], msg["document"]["file_unique_id"])
+        if private and cmd in ("/start hide", "/hide", "/start found", "/found"):
+            if not G.is_member(uid):
+                self.reply(msg, "🐀 Играть в прятки могут участники группы, где живёт крыса.")
+                return
+            (G.hide if "hide" in cmd else G.start_found)(msg)
+            return
+        in_home = (not private) and (str(msg["chat"]["id"]), str(msg.get("message_thread_id") or 0)) == \
+            ((st.get("home") or {}).get("chat"), (st.get("home") or {}).get("thread"))
+        if (private or in_home) and img and G.hunting(uid, msg["date"]):
+            G.found(msg, img[0], img[1], msg.get("caption") or group_caption or "")
+            return
+        if (private or in_home) and (msg.get("location") or msg.get("venue")):
+            loc = msg.get("location") or msg["venue"]["location"]
+            if G.geo(msg, loc["latitude"], loc["longitude"]):
+                return
+        if (private or in_home) and text and not text.startswith("/") and G.g.get("await_geo"):
+            c = coords_from_text(text)
+            if c and G.geo(msg, c[0], c[1]):
+                return
+        if in_home and cmd in ("/hide", "/found"):
+            kind = "hide" if cmd == "/hide" else "found"
+            self.replies.append({"chat_id": msg["chat"]["id"], "reply_to_message_id": msg["message_id"],
+                                 "text": "🐀 Подтвердите в мини-приложении 👇",
+                                 "reply_markup": {"inline_keyboard": [[{"text": "✅ Подтвердить", "url": G.link(kind)}]]}})
+            return
         if not private:
             # в группе бот живёт в одной теме — «норе». Владелец назначает её командой /here прямо в этой теме.
             home = st.get("home") or {}
@@ -326,6 +464,10 @@ class Bot:
                 st["groups"][gid] = {"id": p["id"], "mid": msg["message_id"], "t": msg["date"]}
             st["last"][uid] = {"id": p["id"], "t": msg["date"]}  # запоминаем до скачивания: геопозиция привяжется, даже если фото не скачалось
             added = self.add_photo(p, file_id, unique)
+            if self.last_gps and p.get("lat") is None:
+                p["lat"], p["lon"] = self.last_gps
+                self.changed = True
+                self.reply(msg, f"📍 Координаты взяты из фото — «{p['title']}» уже на карте.")
             if gid and not msg.get("caption"):
                 return  # на альбом отвечаем один раз — на фото с подписью
             if added:
@@ -337,6 +479,19 @@ class Bot:
         # текстом: «Название; дата; описание; координаты»
         if text and not text.startswith("/"):
             title, date, desc, coords = parse_caption(text)
+            if not coords:
+                coords = coords_from_text(text)
+                if coords and ("http" in text or not title):
+                    title = ""
+            if coords and not title:
+                p = self.by_id(last["id"]) if last and msg["date"] - last["t"] < 6 * 3600 else None
+                if not p:
+                    self.reply(msg, "Не понял, к какому месту эта точка. Сначала пришлите фото с подписью «Название».")
+                    return
+                p["lat"], p["lon"] = coords
+                self.changed = True
+                self.reply(msg, f"📍 Точка для «{p['title']}» сохранена. Скоро будет на сайте.", button=True)
+                return
             if title and (coords or ";" in text):
                 p = self.by_title(title) or self.new_place(msg, title, date, desc, coords)
                 if coords and p.get("lat") is None:
@@ -401,6 +556,9 @@ class Bot:
         ups = api("getUpdates", offset=self.state.get("offset", 0), timeout=0, allowed_updates=["message"])
         if not ups:
             print("Новых сообщений нет.")
+            self.game.reminders(time.time())
+            save(os.path.join(DATA, "game.json"), self.game.public())
+            save(os.path.join(DATA, "history.json"), self.history)
             save(STATE, self.state)
             save(REPLIES, self.replies)
             if self.changed:  # после первой настройки — показать на сайте кнопку «Добавить место»
@@ -427,7 +585,10 @@ class Bot:
         # чистим старые альбомы
         now = time.time()
         self.state["groups"] = {k: v for k, v in self.state["groups"].items() if now - v.get("t", 0) < 86400}
+        self.game.reminders(time.time())
         save(os.path.join(DATA, "places.json"), self.places)
+        save(os.path.join(DATA, "game.json"), self.game.public())
+        save(os.path.join(DATA, "history.json"), self.history)
         save(STATE, self.state)
         save(REPLIES, self.replies)
         if self.changed:
@@ -441,7 +602,12 @@ def send_replies():
     for r in load(REPLIES, []):
         try:
             pin = r.pop("pin", False)
-            res = api(r.pop("method", "sendMessage"), **r)
+            path = r.pop("photo_path", None)
+            method = r.pop("method", "sendMessage")
+            if path and os.path.exists(os.path.join(ROOT, path)):
+                res = api_upload(method, r, "photo", os.path.join(ROOT, path))
+            else:
+                res = api(method, **r)
             if pin and isinstance(res, dict):
                 try:
                     api("pinChatMessage", chat_id=r["chat_id"], message_id=res["message_id"], disable_notification=True)
