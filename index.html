@@ -19,7 +19,11 @@
   --shadow:0 1px 2px rgba(20,10,40,.06),0 12px 32px rgba(20,10,40,.08);
   --chip:#ffffff; --chip-ink:#1c1a22;
   --radius:22px;
+  /* обложка: ночное небо (в светлом режиме одинаковое для всех тем) */
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#1b2a4a 0%,#0b1024 55%,#05060f 100%);
 }
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
 /* ---------- тёмная тема ---------- */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -38,6 +42,7 @@
   --chip:#1e2330; --chip-ink:#eef0f6;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}   /* скрытые блоки не показываем, даже если у них задан display */
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
 h1,h2,h3,.rounded{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -48,7 +53,7 @@ a{color:inherit}
 
 /* ---------- обложка ---------- */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;color:#fff;
-  background:radial-gradient(120% 80% at 50% 110%,#1b2a4a 0%,#0b1024 55%,#05060f 100%)}
+  background:var(--hero-bg)}
 .hero.has-photo{background:#05060f}
 .hero-photo{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.55;transform:scale(1.05);animation:kb 24s ease-in-out infinite alternate}
 @keyframes kb{to{transform:scale(1.15) translate(-2%,-1%)}}
@@ -124,14 +129,14 @@ section{scroll-margin-top:10px}
 .pin{position:absolute;transform:translate(-50%,-100%);border:0;background:none;padding:0;transition:transform .2s;z-index:1}
 .pin .b{display:grid;place-items:center;width:38px;height:38px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--card);border:2.5px solid var(--accent);box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .pin .b i{transform:rotate(45deg);font-style:normal;font-size:19px;line-height:1}
-.pin .n{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:#fff;font:700 11px/20px -apple-system,sans-serif;text-align:center}
+.pin .n{position:absolute;top:-6px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:700 11px/20px -apple-system,sans-serif;text-align:center}
 .map.small .pin .b{width:24px;height:24px;border-width:2px}
 .map.small .pin .b i{font-size:0}
 .map.small .pin .b i::after{content:attr(data-n);font:800 11px -apple-system,sans-serif;color:var(--ink)}
 .map.small .pin .n{display:none}
 .pin:hover,.pin.active{transform:translate(-50%,-100%) scale(1.25);z-index:5}
 .pin.active .b{background:var(--accent);border-color:#fff}
-.map.small .pin.active .b i::after{color:#fff}
+.map.small .pin.active .b i::after{color:var(--accent-ink)}
 .pin.active::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:6px;margin-left:-7px;border-radius:50%;background:rgba(0,0,0,.25)}
 .rat-marker{position:absolute;font-size:34px;transform:translate(-50%,-70%) scaleX(-1);pointer-events:none;z-index:8;display:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .rat-marker.left{transform:translate(-50%,-70%)}
@@ -139,7 +144,7 @@ section{scroll-margin-top:10px}
 .mbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--chip-ink);box-shadow:var(--shadow);font-size:18px;display:grid;place-items:center}
 .layers{position:absolute;left:12px;top:12px;z-index:13;display:flex;background:var(--chip);border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);padding:3px}
 .layers button{border:0;background:none;padding:7px 11px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
-.layers button.on{background:var(--accent);color:#fff}
+.layers button.on{background:var(--accent);color:var(--accent-ink)}
 .chips{position:absolute;left:12px;right:64px;bottom:12px;z-index:10;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}.chip:active{transform:scale(.94)}
@@ -190,7 +195,7 @@ section{scroll-margin-top:10px}
 .meta .dot{opacity:.5}
 .card h3{margin:0;font-size:17px;line-height:1.25;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .go{flex:none;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 13px;
-  font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--accent2)));
+  font-size:13px;font-weight:700;color:var(--accent-ink);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--accent2)));
   box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
 .go::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
 .go:hover{transform:translateY(-1px) scale(1.05)}
@@ -275,7 +280,7 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 .hist li[data-i]{cursor:pointer}
 @keyframes hin{from{opacity:0;transform:translateY(6px)}}
 /* ---------- праздничная плашка ---------- */
-.fest{display:inline-flex;align-items:center;gap:8px;margin:0 0 0 8px;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;
+.fest{display:inline-flex;align-items:center;gap:8px;margin:0 0 0 8px;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700;color:var(--accent-ink);
   background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 40%,transparent);animation:festp 2.4s ease-in-out infinite}
 @keyframes festp{50%{transform:scale(1.04)}}
 @media (max-width:600px){.fest{margin:10px 0 0}}
@@ -301,13 +306,13 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 .g-txt p{margin:0;color:var(--muted);font-size:14px}
 .g-timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink)}
 .g-btns{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
-.btn-game{border:0;border-radius:16px;padding:13px 18px;font-weight:800;font-size:15px;color:#fff;white-space:nowrap;position:relative;overflow:hidden;
+.btn-game{border:0;border-radius:16px;padding:13px 18px;font-weight:800;font-size:15px;color:var(--accent-ink);white-space:nowrap;position:relative;overflow:hidden;
   background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 40%,transparent);
   transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .btn-game::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine2 3.2s ease-in-out infinite}
 @keyframes shine2{0%,60%{left:-70%}100%{left:140%}}
 .btn-game:hover{transform:translateY(-2px) scale(1.03)}.btn-game:active{transform:scale(.96)}
-.btn-game.found{background:linear-gradient(135deg,#13b38b,#3fb6ff)}
+.btn-game.found{background:linear-gradient(135deg,#13b38b,#3fb6ff);color:#fff}
 .g-last{position:relative;z-index:1;grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:13px;color:var(--muted);cursor:pointer}
 .g-last img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}
 .g-last b{color:var(--ink)}
@@ -333,10 +338,136 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 .sheet-card p{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.45}
 .sheet-card ul{text-align:left;margin:-6px 0 18px;padding-left:20px;color:var(--ink);font-size:14px;line-height:1.5}
 .sheet-btns{display:grid;gap:8px}
-.sheet-btns .ok{border:0;border-radius:16px;padding:15px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 40%,transparent)}
-.sheet-btns .ok.found{background:linear-gradient(135deg,#13b38b,#3fb6ff)}
+.sheet-btns .ok{border:0;border-radius:16px;padding:15px;font-weight:800;font-size:16px;color:var(--accent-ink);background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+.sheet-btns .ok.found{background:linear-gradient(135deg,#13b38b,#3fb6ff);color:#fff}
 .sheet-btns .no{border:0;border-radius:16px;padding:13px;font-weight:700;background:var(--bg2);color:var(--muted)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:130}
+
+/* ================= палитры тем =================
+   Класс th-<тема> ставит скрипт по дате (время Норильска).
+   Светлый режим — прежние акценты; тёмный (ночной) — своя глубокая палитра для каждой темы. */
+:root.th-birthday{--accent:#ff5fa2;--accent2:#ffb84d;--a1:#ff5fa2;--a2:#ffd36e;--a3:#8f84ff}
+:root.th-newyear{--accent:#e63946;--accent2:#2a9d8f;--a1:#2cf0b0;--a2:#ffd36e;--a3:#e63946}
+:root.th-feb23{--accent:#3d8361;--accent2:#c9a227;--a1:#3d8361;--a2:#c9a227;--a3:#7a5cff}
+:root.th-mar8{--accent:#ff6fa5;--accent2:#b388ff;--a1:#ff9ec7;--a2:#b388ff;--a3:#7cf0c8}
+:root.th-metal{--accent:#ff7a1a;--accent2:#5c7cfa;--a1:#ff7a1a;--a2:#ffd36e;--a3:#5c7cfa}
+:root.th-halloween{--accent:#ff7a00;--accent2:#8e44ad;--a1:#ff7a00;--a2:#8e44ad;--a3:#2cf0b0}
+:root.th-spring{--accent:#ff6f91;--accent2:#4cc38a;--a1:#7cf0c8;--a2:#ffb3d1;--a3:#a0e7ff}
+:root.th-summer{--accent:#ff9f1c;--accent2:#2ec4b6;--a1:#ffd36e;--a2:#2ec4b6;--a3:#ff9f1c}
+:root.th-autumn{--accent:#e76f51;--accent2:#8f84ff;--a1:#e9c46a;--a2:#e76f51;--a3:#8f84ff}
+/* --- ночные варианты: тёмный фон с оттенком темы, светлые акценты и тёмный текст на кнопках --- */
+:root.th-birthday[data-theme="dark"]{ /* глубокий сливовый, розовый и золото */
+  --bg:#160a19;--bg2:#1d0f22;--card:#25132b;--chip:#2d1834;--muted:#c0a9c7;--line:rgba(255,200,240,.13);--map-bg:#1a0e1f;
+  --accent:#ff7eb6;--accent2:#ffc857;--teal:#7ee0c3;--accent-ink:#2a0618;--a1:#ff5fa2;--a2:#ffd36e;--a3:#a48bff;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#5a1a4f 0%,#2a0d2e 52%,#0d0410 100%)}
+:root.th-newyear[data-theme="dark"]{ /* тёмно-синий с хвойным, золотые акценты */
+  --bg:#08121c;--bg2:#0c1824;--card:#11202e;--chip:#152839;--muted:#a3b5c4;--line:rgba(200,230,255,.12);--map-bg:#0b1622;
+  --accent:#ffc94d;--accent2:#ff7a6b;--teal:#45e0a0;--accent-ink:#1c1204;--a1:#2cf0b0;--a2:#ffd36e;--a3:#ff5a5a;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#0f4a3a 0%,#0a1f33 50%,#040912 100%)}
+:root.th-feb23[data-theme="dark"]{ /* тёмный хаки, золото */
+  --bg:#0b120d;--bg2:#101a13;--card:#15221a;--chip:#1a2a20;--muted:#a8b9ad;--line:rgba(210,255,220,.11);--map-bg:#0d1610;
+  --accent:#e3c14e;--accent2:#8fd19e;--teal:#5fd3b0;--accent-ink:#151004;--a1:#3d8361;--a2:#e3c14e;--a3:#7a5cff;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#1f4a33 0%,#0e2219 52%,#040a07 100%)}
+:root.th-mar8[data-theme="dark"]{ /* глубокий розово-фиолетовый */
+  --bg:#150b16;--bg2:#1c0f1f;--card:#241429;--chip:#2b1830;--muted:#c4abc8;--line:rgba(255,210,240,.12);--map-bg:#190e1c;
+  --accent:#ff8cc0;--accent2:#c7a4ff;--teal:#7cf0c8;--accent-ink:#2a0818;--a1:#ff9ec7;--a2:#b388ff;--a3:#7cf0c8;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#5a2050 0%,#2a1036 52%,#0c0512 100%)}
+:root.th-metal[data-theme="dark"]{ /* тёмная сталь с отблеском печи */
+  --bg:#0f0d0c;--bg2:#161311;--card:#1e1a17;--chip:#25201c;--muted:#b9afa7;--line:rgba(255,220,190,.11);--map-bg:#14110f;
+  --accent:#ff9a3d;--accent2:#8ea2ff;--teal:#46d6b0;--accent-ink:#1c0c02;--a1:#ff7a1a;--a2:#ffd36e;--a3:#5c7cfa;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#6a2a0a 0%,#2a1210 50%,#0a0605 100%)}
+:root.th-halloween[data-theme="dark"]{ /* почти чёрный фиолетовый и оранжевый */
+  --bg:#0c0710;--bg2:#130b18;--card:#1a1020;--chip:#211428;--muted:#b9a8c3;--line:rgba(230,200,255,.11);--map-bg:#110a16;
+  --accent:#ff8a1f;--accent2:#b57bff;--teal:#4fe8b0;--accent-ink:#1a0a00;--a1:#ff7a00;--a2:#8e44ad;--a3:#2cf0b0;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#4a1a5a 0%,#1d0a26 50%,#060208 100%)}
+:root.th-winter[data-theme="dark"]{ /* глубокий синий и яркое сияние */
+  --bg:#070d1a;--bg2:#0b1424;--card:#101b2e;--chip:#142238;--muted:#a2b3ca;--line:rgba(190,215,255,.12);--map-bg:#0a1220;
+  --accent:#7cc4ff;--accent2:#b49bff;--teal:#5ef0c0;--accent-ink:#06121f;--a1:#2cf0b0;--a2:#4f7cff;--a3:#b06bff;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#123a6e 0%,#081733 50%,#02050f 100%)}
+:root.th-spring[data-theme="dark"]{ /* тёмная бирюза и розовый */
+  --bg:#08141a;--bg2:#0c1b21;--card:#11232a;--chip:#152b33;--muted:#a3c0c3;--line:rgba(200,255,250,.11);--map-bg:#0b181d;
+  --accent:#ff8fb1;--accent2:#5fe0a6;--teal:#6fe0d8;--accent-ink:#2a0814;--a1:#4fe0b8;--a2:#ff9ec7;--a3:#7fd7ff;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#0f4a4a 0%,#0a2230 52%,#030a0e 100%)}
+:root.th-summer[data-theme="dark"]{ /* полярный день ночью: сумеречный фиолетовый и оранжевый горизонт */
+  --bg:#120d1d;--bg2:#181226;--card:#1f1830;--chip:#261d3a;--muted:#bcafcc;--line:rgba(240,220,255,.12);--map-bg:#16101f;
+  --accent:#ffa64d;--accent2:#48d6c8;--teal:#48d6c8;--accent-ink:#1d0c00;--a1:#ffb36b;--a2:#7a5cff;--a3:#ff6f91;
+  --hero-bg:radial-gradient(120% 70% at 50% 115%,#ff8a3d 0%,#b2456e 26%,#3b1f5c 58%,#120b24 100%)}
+:root.th-autumn[data-theme="dark"]{ /* тёмно-коричневый и янтарь */
+  --bg:#130d09;--bg2:#1a120d;--card:#221812;--chip:#2a1e16;--muted:#bfad9c;--line:rgba(255,225,190,.11);--map-bg:#170f0b;
+  --accent:#ffae42;--accent2:#ff7a59;--teal:#8fd694;--accent-ink:#1c0e02;--a1:#e9c46a;--a2:#e76f51;--a3:#8f84ff;
+  --hero-bg:radial-gradient(120% 80% at 50% 110%,#5a3210 0%,#24140b 52%,#090504 100%)}
+/* ночная обложка: сияние ярче, луна */
+:root[data-theme="dark"] .aurora{opacity:.95}
+:root[data-theme="dark"] .hero.has-photo .aurora{opacity:.5}
+:root[data-theme="dark"] .hero-photo{opacity:.42}
+.moon{position:absolute;z-index:1;top:clamp(62px,11vh,120px);right:clamp(22px,9vw,140px);font-size:clamp(46px,7vw,86px);line-height:1;display:none;pointer-events:none;
+  filter:drop-shadow(0 0 22px rgba(255,236,170,.55)) drop-shadow(0 0 60px rgba(255,236,170,.25));animation:moonf 9s ease-in-out infinite alternate}
+:root[data-theme="dark"] .moon{display:block}
+@keyframes moonf{to{transform:translateY(10px) rotate(-6deg)}}
+@media (max-width:600px){.moon{top:58px;right:62px;font-size:40px}}
+
+/* ================= приколюхи ================= */
+/* приветствие по времени суток */
+.greet{font-size:15px;font-weight:650;opacity:.92;margin:0 0 12px;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+/* крыса на обложке: нажми — пискнет и подпрыгнет */
+.trail .rat{pointer-events:auto;cursor:pointer;padding:10px;margin:-10px;-webkit-tap-highlight-color:transparent;outline:none}
+.trail .rat:focus-visible span{outline:2px solid #fff;outline-offset:4px;border-radius:12px}
+.trail .rat.wait{animation-play-state:paused}
+.trail .rat.wait span{animation:jump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes jump{0%{transform:none}35%{transform:translateY(-28px) rotate(-14deg) scale(1.1)}70%{transform:translateY(0) rotate(6deg)}100%{transform:none}}
+.squeak{position:absolute;bottom:66px;z-index:3;transform:translateX(-50%);padding:8px 12px;border-radius:16px;background:#fff;color:#1c1a22;font-size:14px;font-weight:700;
+  white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;animation:sq .35s cubic-bezier(.3,1.6,.5,1) both}
+.squeak::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.squeak.out{opacity:0;transition:opacity .3s}
+@keyframes sq{from{opacity:0;scale:.5;translate:0 10px}}
+footer .r{cursor:pointer;display:inline-block;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+footer .r:active{transform:scale(1.3) rotate(-10deg)}
+/* ---------- 3D-крыса ---------- */
+.rat3d-wrap{margin-top:12px}
+.r3{position:relative;display:grid;grid-template-columns:1fr 1.25fr;align-items:center;gap:8px;border-radius:22px;overflow:hidden;padding:14px 18px;
+  background:radial-gradient(120% 120% at 75% 35%,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card));border:1px solid var(--line);box-shadow:var(--shadow)}
+.r3 h3{margin:4px 0;font-size:20px;line-height:1.2}
+.r3 p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.r3-stage{position:relative;height:250px;cursor:grab;touch-action:pan-y}
+.r3-stage:active{cursor:grabbing}
+.r3-stage canvas{display:block;width:100%!important;height:100%!important}
+.r3-stage .r3-hint{position:absolute;right:6px;bottom:4px;font-size:11px;color:var(--muted);pointer-events:none;opacity:.8}
+.r3-bubble{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px 11px;
+  font-weight:700;font-size:13px;box-shadow:var(--shadow);animation:r3b 1.7s ease both;pointer-events:none;white-space:nowrap;z-index:2}
+@keyframes r3b{0%{opacity:0;transform:translate(-50%,8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.r3-fail{display:grid;place-items:center;height:100%;font-size:90px}
+@media (max-width:600px){.r3{grid-template-columns:1fr;padding:14px}.r3-stage{height:230px}}
+/* «Крыса дня» */
+.ratday-wrap{margin-top:12px}
+.ratday{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);text-align:left;
+  transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.ratday:hover{transform:translateY(-2px)}.ratday:active{transform:scale(.98)}
+.rd-ico{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--bg2)),color-mix(in srgb,var(--teal) 18%,var(--bg2)))}
+.ratday:hover .rd-ico{animation:boing .7s cubic-bezier(.3,1.8,.5,1)}
+.rd-t{flex:1;min-width:0;font-size:14.5px;line-height:1.4}
+.rd-t small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.rd-t span{display:block}
+.rd-t.flip span{animation:hin .4s both}
+.rd-more{flex:none;color:var(--muted);font-size:18px;transition:transform .4s}
+.ratday:hover .rd-more{transform:rotate(180deg)}
+/* полоска прогресса прокрутки с бегущей крысой */
+.progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:70;pointer-events:none}
+.progress i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),var(--accent2),var(--teal));border-radius:0 3px 3px 0}
+.progress b{position:absolute;left:0;top:1px;font-size:15px;line-height:1;opacity:0;transition:opacity .3s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.progress.on b{opacity:1}
+/* всплывающая подсказка */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:140;width:max-content;max-width:min(92vw,420px);padding:10px 16px;border-radius:16px;
+  background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);border:1px solid var(--line);
+  box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:14px;font-weight:650;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,16px);
+  transition:opacity .3s,transform .45s cubic-bezier(.2,1.3,.3,1)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* кубик на кнопке «Случайное место» */
+.chip i{font-style:normal;display:inline-block}
+.chip.dice.roll i{animation:roll .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes roll{to{transform:rotate(360deg) scale(1.2)}}
+.stat:active b{transform:scale(.92)}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .card{opacity:1;transform:none}
@@ -344,12 +475,15 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 </style>
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"><i id="progBar"></i><b id="progRat">🐀</b></div>
 <button class="theme-btn" id="themeBtn" aria-label="Сменить тему" title="Тема: авто / светлая / тёмная">🌓</button>
 
 <header class="hero" id="top">
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="moon" id="moon" aria-hidden="true">🌙</div>
   <div class="wrap hero-in">
+    <div class="greet" id="greet"></div>
     <div class="kicker" id="kicker"></div>
     <h1 id="heroTitle"></h1>
     <p class="lead" id="heroLead"></p>
@@ -358,14 +492,19 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
       <button class="btn btn-ghost" id="heroPlay">▶ Поехали!</button>
     </div>
   </div>
-  <div class="trail" aria-hidden="true">
-    <svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 40 C150 10 250 55 400 30 S650 5 800 35 1000 30 1000 30" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="3 10"/></svg>
-    <div class="rat"><span>🐀</span></div>
+  <div class="trail" id="trail">
+    <svg aria-hidden="true" viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 40 C150 10 250 55 400 30 S650 5 800 35 1000 30 1000 30" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="3 10"/></svg>
+    <div class="rat" id="heroRat" role="button" tabindex="0" aria-label="Крыса: нажмите, она пискнет" title="Погладь крысу"><span>🐀</span></div>
   </div>
   <div class="scroll-hint">листайте ↓</div>
 </header>
 
 <div class="wrap stats"><div class="stats-in" id="stats"></div></div>
+<div class="wrap ratday-wrap"><button class="ratday" id="ratday" aria-label="Крыса дня: показать следующий факт"><span class="rd-ico" aria-hidden="true">🐀</span><span class="rd-t" id="rdT"><small id="rdLabel">Крыса дня</small><span id="rdText"></span></span><span class="rd-more" aria-hidden="true">↻</span></button></div>
+<div class="wrap rat3d-wrap"><div class="r3">
+  <div><div class="g-kicker">Знакомьтесь</div><h3>Крыса собственной персоной</h3><p>Белая шубка и чёрный «капюшон» — как на фото у Яна. Покрутите её пальцем, а если нажать — подпрыгнет.</p></div>
+  <div class="r3-stage" id="rat3d" role="img" aria-label="3D-модель крысы"><span class="r3-hint">↔ крутить</span></div>
+</div></div>
 <div class="wrap game-wrap" id="gameWrap" hidden>
   <div class="game" id="game">
     <div class="game-in">
@@ -441,6 +580,7 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 </nav>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-card" id="sheetCard"></div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото">
   <button class="x" id="lbX" aria-label="Закрыть">✕</button>
   <button class="pv" id="lbP" aria-label="Предыдущее">‹</button>
@@ -449,7 +589,7 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
   <button class="nx" id="lbN" aria-label="Следующее">›</button>
 </div>
 
-<script>const DATA = {"site": {"title": "Путешествие крысы", "subtitle": "Норильск · Талнах", "lead": "Хроника похождений по Норильску и Талнаху: офис, цеха, квартиры друзей, трейл на 30 км и кальян у зумерши.", "footer": "Карта мест — Дамир Нуриев (Google Планета Земля, 01.12.2026)", "bot": "puteshestvie_krysy_nrsk_bot"}, "places": [{"id": "p2299d2", "n": "1", "title": "Офис ДИ", "date": "", "desc": "", "icon": "🏢", "lat": 69.34257777777778, "lon": 88.21225833333334, "photos": [], "area": "Норильск"}, {"id": "p4af74b", "n": "2", "title": "Цех РТИ", "date": "", "desc": "", "icon": "🏭", "lat": 69.32231666666667, "lon": 88.21349722222223, "photos": [], "area": "Норильск"}, {"id": "pa6c293", "n": "3", "title": "НОФ", "date": "", "desc": "", "icon": "⚙️", "lat": 69.31074722222222, "lon": 88.17812222222223, "photos": [], "area": "Норильск"}, {"id": "pb1bf59", "n": "4", "title": "Квартира обогатителя", "date": "", "desc": "", "icon": "🏠", "lat": 69.34711944444444, "lon": 88.20340833333334, "photos": [], "area": "Норильск"}, {"id": "pfa047b", "n": "5", "title": "Встреча КНВР", "date": "", "desc": "", "icon": "🤝", "lat": 69.3435361111111, "lon": 88.21099722222222, "photos": [], "area": "Норильск"}, {"id": "pc71f1a", "n": "6", "title": "Квартира Юрки", "date": "", "desc": "", "icon": "🏡", "lat": 69.348625, "lon": 88.1837, "photos": [], "area": "Норильск"}, {"id": "ped6b1f", "n": "7", "title": "Квартира Димки", "date": "", "desc": "", "icon": "🛋️", "lat": 69.355825, "lon": 88.1802888888889, "photos": [], "area": "Норильск"}, {"id": "p7b80e5", "n": "8", "title": "Смотрела ДНС из капюшона", "date": "", "desc": "", "icon": "👀", "lat": 69.35324999999999, "lon": 88.19415833333333, "photos": [], "area": "Норильск"}, {"id": "p43e9ff", "n": "9", "title": "Квартира Яна", "date": "", "desc": "", "icon": "🏘️", "lat": 69.48281111111112, "lon": 88.38869166666667, "photos": [], "area": "Талнах"}, {"id": "pe6dd73", "n": "10", "title": "Бегала трейл 30 км", "date": "", "desc": "", "icon": "🏃‍♀️", "lat": 69.47830833333333, "lon": 88.68259166666667, "photos": [], "area": "Талнах"}, {"id": "p31790e", "n": "11", "title": "Квартира Семёна", "date": "", "desc": "", "icon": "🚪", "lat": 69.35373333333332, "lon": 88.207725, "photos": [], "area": "Норильск"}, {"id": "p613da9", "n": "12", "title": "Напугала вахтёршу", "date": "", "desc": "", "icon": "😱", "lat": 69.339975, "lon": 88.21027777777778, "photos": [], "area": "Норильск"}, {"id": "p01a7a6", "n": "13", "title": "Принимала квартиру", "date": "", "desc": "", "icon": "🔑", "lat": 69.35134444444444, "lon": 88.16652777777779, "photos": [], "area": "Норильск"}, {"id": "p088e44", "n": "14", "title": "Курила кальян в квартире зумерши", "date": "", "desc": "", "icon": "💨", "lat": 69.36213055555555, "lon": 88.184875, "photos": [], "area": "Норильск"}, {"id": "paeef68", "n": "15", "title": "Провела ночь с Ильёй", "date": "", "desc": "", "icon": "🌙", "lat": 69.35088611111111, "lon": 88.20975, "photos": [], "area": "Норильск"}], "labels": [{"title": "Норильск", "lat": 69.349, "lon": 88.201}, {"title": "Талнах", "lat": 69.49, "lon": 88.4}], "cover": null, "game": {"status": "free", "hidden_at": null, "found_at": null, "found_name": null, "round": 0, "rounds": []}, "history": [], "built": "01.12.2026 14:52"};</script>
+<script>const DATA = {"site": {"title": "Путешествие крысы", "subtitle": "Норильск · Талнах", "lead": "Хроника похождений по Норильску и Талнаху: офис, цеха, квартиры друзей, трейл на 30 км и кальян у зумерши.", "footer": "Карта мест — Дамир Нуриев (Google Планета Земля, 01.12.2026)", "bot": "puteshestvie_krysy_nrsk_bot"}, "places": [{"id": "p2299d2", "n": "1", "title": "Офис ДИ", "date": "", "desc": "", "icon": "🏢", "lat": 69.34257777777778, "lon": 88.21225833333334, "photos": [], "area": "Норильск"}, {"id": "p4af74b", "n": "2", "title": "Цех РТИ", "date": "", "desc": "", "icon": "🏭", "lat": 69.32231666666667, "lon": 88.21349722222223, "photos": [], "area": "Норильск"}, {"id": "pa6c293", "n": "3", "title": "НОФ", "date": "", "desc": "", "icon": "⚙️", "lat": 69.31074722222222, "lon": 88.17812222222223, "photos": [], "area": "Норильск"}, {"id": "pb1bf59", "n": "4", "title": "Квартира обогатителя", "date": "", "desc": "", "icon": "🏠", "lat": 69.34711944444444, "lon": 88.20340833333334, "photos": [], "area": "Норильск"}, {"id": "pfa047b", "n": "5", "title": "Встреча КНВР", "date": "", "desc": "", "icon": "🤝", "lat": 69.3435361111111, "lon": 88.21099722222222, "photos": [], "area": "Норильск"}, {"id": "pc71f1a", "n": "6", "title": "Квартира Юрки", "date": "", "desc": "", "icon": "🏡", "lat": 69.348625, "lon": 88.1837, "photos": [], "area": "Норильск"}, {"id": "ped6b1f", "n": "7", "title": "Квартира Димки", "date": "03.06.2026", "desc": "«Уже как дома себя чувствует». Фото — Дмитрий, 03.06.2026.", "icon": "🛋️", "lat": 69.355825, "lon": 88.1802888888889, "photos": [{"src": "photos/ped6b1f/5a155b5311e7b23a.jpg", "w": 1200, "h": 1600}], "area": "Норильск"}, {"id": "p7b80e5", "n": "8", "title": "Смотрела ДНС из капюшона", "date": "", "desc": "", "icon": "👀", "lat": 69.35324999999999, "lon": 88.19415833333333, "photos": [], "area": "Норильск"}, {"id": "p43e9ff", "n": "9", "title": "Квартира Яна", "date": "13.04.2026", "desc": "Крыса пригрелась в капюшоне. Фото — Ян, 13.04.2026.", "icon": "🏘️", "lat": 69.48281111111112, "lon": 88.38869166666667, "photos": [{"src": "photos/p43e9ff/7610d3ee26c59edc.jpg", "w": 1200, "h": 1600}], "area": "Талнах"}, {"id": "pe6dd73", "n": "10", "title": "Бегала трейл 30 км", "date": "", "desc": "", "icon": "🏃‍♀️", "lat": 69.47830833333333, "lon": 88.68259166666667, "photos": [], "area": "Талнах"}, {"id": "p31790e", "n": "11", "title": "Квартира Семёна", "date": "", "desc": "", "icon": "🚪", "lat": 69.35373333333332, "lon": 88.207725, "photos": [], "area": "Норильск"}, {"id": "p613da9", "n": "12", "title": "Напугала вахтёршу", "date": "", "desc": "", "icon": "😱", "lat": 69.339975, "lon": 88.21027777777778, "photos": [], "area": "Норильск"}, {"id": "p01a7a6", "n": "13", "title": "Принимала квартиру", "date": "", "desc": "", "icon": "🔑", "lat": 69.35134444444444, "lon": 88.16652777777779, "photos": [], "area": "Норильск"}, {"id": "p088e44", "n": "14", "title": "Курила кальян в квартире зумерши", "date": "", "desc": "", "icon": "💨", "lat": 69.36213055555555, "lon": 88.184875, "photos": [], "area": "Норильск"}, {"id": "paeef68", "n": "15", "title": "Провела ночь с Ильёй", "date": "", "desc": "", "icon": "🌙", "lat": 69.35088611111111, "lon": 88.20975, "photos": [], "area": "Норильск"}], "labels": [{"title": "Норильск", "lat": 69.349, "lon": 88.201}, {"title": "Талнах", "lat": 69.49, "lon": 88.4}], "cover": null, "game": {"status": "free", "hidden_at": null, "found_at": null, "found_name": null, "round": 0, "rounds": []}, "history": [{"t": 1796114369, "icon": "📸", "text": "1 фото к «Квартира Димки» (с компьютера)", "who": "", "place": "ped6b1f", "kind": "mac"}, {"t": 1796114369, "icon": "📸", "text": "1 фото к «Квартира Яна» (с компьютера)", "who": "", "place": "p43e9ff", "kind": "mac"}], "built": "01.12.2026 15:39"};</script>
 <script>
 (function(){
 "use strict";
@@ -458,19 +598,36 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const S=DATA.site, P=DATA.places, L=DATA.labels||[];
 const located=P.filter(p=>p.lat!=null);
 
-/* ---------- тема ---------- */
+/* ---------- время Норильска (UTC+7): дата «как на часах» в Норильске ---------- */
+const nsk=()=>new Date(Date.now()+(7*60+new Date().getTimezoneOffset())*60000);
+const NOW=nsk();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;   /* просили меньше анимаций */
+/* всплывающая подсказка внизу экрана */
+let toastT=0;
+function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms||2600)}
+
+/* ---------- тема: авто / светлая / тёмная ----------
+   «Авто» — как в системе, а ночью по Норильску (22:00–06:00) всегда ночная.
+   В Telegram «авто» берёт тему Telegram. Предпросмотр ночи: ?night=1 */
 const mq=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(t){ if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme;
-  $('#themeBtn').textContent = t==='light'?'☀️':t==='dark'?'🌙':'🌓'; if(window.__map) __map.refreshTiles(); }
-let theme=store.get('rat-theme')||'auto'; applyTheme(theme);
+const isNight=()=>{if(/[?&]night=1/.test(location.search))return true;const h=nsk().getHours();return h>=22||h<6};
+let theme=store.get('rat-theme')||'auto', tgScheme=null, DARK=null;
+const onTheme=[];   /* кому сообщить о смене светлая ↔ тёмная */
+function effDark(){if(theme==='dark')return true;if(theme==='light')return false;if(tgScheme)return tgScheme==='dark';return mq.matches||isNight()}
+function applyTheme(){const d=effDark(),changed=d!==DARK;DARK=d;document.documentElement.dataset.theme=d?'dark':'light';
+  $('#themeBtn').textContent=theme==='light'?'☀️':theme==='dark'?'🌙':'🌓';
+  if(changed){if(window.__map)__map.refreshTiles();onTheme.forEach(f=>f())}}
+applyTheme();
 /* открыт как мини-приложение внутри Telegram: разворачиваем на весь экран и берём тему Telegram */
 if(/tgWebApp/.test(location.hash+location.search)){const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';
   s.onload=()=>{try{const W=window.Telegram.WebApp;W.ready();W.expand();document.documentElement.classList.add('tg');
-    if(theme==='auto'&&W.colorScheme){document.documentElement.dataset.theme=W.colorScheme}
-    W.onEvent&&W.onEvent('themeChanged',()=>{if(theme==='auto')document.documentElement.dataset.theme=W.colorScheme})}catch(e){}};document.head.appendChild(s)}
-$('#themeBtn').onclick=()=>{theme=theme==='auto'?'light':theme==='light'?'dark':'auto';store.set('rat-theme',theme);applyTheme(theme)};
-mq.addEventListener&&mq.addEventListener('change',()=>applyTheme(theme));
-const isDark=()=>theme==='dark'||(theme==='auto'&&mq.matches);
+    tgScheme=W.colorScheme||null;applyTheme();
+    W.onEvent&&W.onEvent('themeChanged',()=>{tgScheme=W.colorScheme||null;applyTheme()})}catch(e){}};document.head.appendChild(s)}
+$('#themeBtn').onclick=()=>{theme=theme==='auto'?'light':theme==='light'?'dark':'auto';store.set('rat-theme',theme);applyTheme();
+  toast(theme==='auto'?'🌓 Авто: как в системе, а с 22:00 до 06:00 — ночная':theme==='light'?'☀️ Светлая тема':'🌙 Ночная тема')};
+mq.addEventListener&&mq.addEventListener('change',applyTheme);
+setInterval(()=>{if(theme==='auto')applyTheme()},60000);   /* в 22:00 и 06:00 «авто» переключится само */
+const isDark=()=>DARK;
 
 /* ---------- расчёты ---------- */
 function hav(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
@@ -482,22 +639,22 @@ const fmtKm=v=>v<10?v.toFixed(1).replace('.',','):Math.round(v).toLocaleString('
 
 /* ---------- обложка ---------- */
 /* ---------- тема по сезону и праздникам (время Норильска) ---------- */
-const NOW=new Date(Date.now()+(7*60+new Date().getTimezoneOffset())*60000);
 function pickTheme(d){
   const m=d.getMonth()+1, day=d.getDate(), md=m*100+day;
   const third=(y)=>{const f=new Date(y,6,1);const first=1+((7-f.getDay())%7);return first+14}; /* 3-е воскресенье июля — День металлурга */
   const met=third(d.getFullYear());
   const T={
-    birthday:{badge:'🎂 5 февраля — день рождения Департамента инноваций!',ac:'#ff5fa2',ac2:'#ffb84d',a:['#ff5fa2','#ffd36e','#8f84ff'],fx:['🎈','🎉','🎂','✨','🥳'],rat:'🐀🎂',party:1},
-    newyear:{badge:'🎄 С Новым годом! Крыса в колпаке и с мандаринами',ac:'#e63946',ac2:'#2a9d8f',a:['#2cf0b0','#ffd36e','#e63946'],fx:['❄','❄','❄','✨','🎄'],rat:'🐀🎅'},
-    feb23:{badge:'🎖 С 23 Февраля!',ac:'#3d8361',ac2:'#c9a227',a:['#3d8361','#c9a227','#7a5cff'],fx:['⭐','❄','❄'],rat:'🐀🎖'},
-    mar8:{badge:'🌷 С 8 Марта!',ac:'#ff6fa5',ac2:'#b388ff',a:['#ff9ec7','#b388ff','#7cf0c8'],fx:['🌷','🌸','💐','✨'],rat:'🐀🌷'},
-    metal:{badge:'🔥 С Днём металлурга!',ac:'#ff7a1a',ac2:'#5c7cfa',a:['#ff7a1a','#ffd36e','#5c7cfa'],fx:['✨','🔥','⚙️'],rat:'🐀⚒'},
-    halloween:{badge:'🎃 Хеллоуин: крыса прячется особенно жутко',ac:'#ff7a00',ac2:'#8e44ad',a:['#ff7a00','#8e44ad','#2cf0b0'],fx:['🎃','🦇','👻','🍂'],rat:'🐀🎃'},
-    winter:{ac:null,ac2:null,a:null,fx:'snow',rat:'🐀'},
-    spring:{ac:'#ff6f91',ac2:'#4cc38a',a:['#7cf0c8','#ffb3d1','#a0e7ff'],fx:['🌸','✿','🌱'],rat:'🐀🌱'},
-    summer:{badge:'☀️ Полярный день — крыса не спит круглые сутки',ac:'#ff9f1c',ac2:'#2ec4b6',a:['#ffd36e','#2ec4b6','#ff9f1c'],fx:['✨','🌼','☀️'],rat:'🐀🕶'},
-    autumn:{ac:'#e76f51',ac2:'#8f84ff',a:['#e9c46a','#e76f51','#8f84ff'],fx:['🍂','🍁','🍂'],rat:'🐀🍂'}};
+    /* цвета тем — в CSS (классы th-…, светлый и ночной варианты); здесь плашка, частицы, крыса, её фраза и «луна» ночью */
+    birthday:{badge:'🎂 5 февраля — день рождения Департамента инноваций!',fx:['🎈','🎉','🎂','✨','🥳'],rat:'🐀🎂',party:1,say:'С днём рождения, Департамент! 🎂'},
+    newyear:{badge:'🎄 С Новым годом! Крыса в колпаке и с мандаринами',fx:['❄','❄','❄','✨','🎄'],rat:'🐀🎅',say:'Мандарины не отдам! 🍊'},
+    feb23:{badge:'🎖 С 23 Февраля!',fx:['⭐','❄','❄'],rat:'🐀🎖',say:'Рядовая Крыса к поиску готова! 🎖'},
+    mar8:{badge:'🌷 С 8 Марта!',fx:['🌷','🌸','💐','✨'],rat:'🐀🌷',say:'Цветы принимаю. Сыр тоже 🌷'},
+    metal:{badge:'🔥 С Днём металлурга!',fx:['✨','🔥','⚙️'],rat:'🐀⚒',say:'С праздником, металлурги! 🔥'},
+    halloween:{badge:'🎃 Хеллоуин: крыса прячется особенно жутко',fx:['🎃','🦇','👻','🍂'],rat:'🐀🎃',say:'Бу! Испугались? 🎃',moon:'🌕'},
+    winter:{fx:'snow',rat:'🐀',say:'Сугроб — лучший тайник ❄️'},
+    spring:{fx:['🌸','✿','🌱'],rat:'🐀🌱',say:'Снег тает — тайники открываются 🌱'},
+    summer:{badge:'☀️ Полярный день — крыса не спит круглые сутки',fx:['✨','🌼','☀️'],rat:'🐀🕶',say:'Солнце не садится — и я не сяду 🕶',moon:'☀️'},
+    autumn:{fx:['🍂','🍁','🍂'],rat:'🐀🍂',say:'Шуршу листьями, не отвлекайте 🍂'}};
   let k;
   if(md>=203&&md<=207)k='birthday';
   else if(md>=1220||md<=110)k='newyear';
@@ -510,9 +667,8 @@ function pickTheme(d){
   return Object.assign({id:k},T[k]);
 }
 const TH=pickTheme(NOW);
-(function(){const r=document.documentElement.style;document.documentElement.classList.add('th-'+TH.id);
-  if(TH.ac){r.setProperty('--accent',TH.ac);r.setProperty('--accent2',TH.ac2)}
-  if(TH.a){r.setProperty('--a1',TH.a[0]);r.setProperty('--a2',TH.a[1]);r.setProperty('--a3',TH.a[2])}})();
+document.documentElement.classList.add('th-'+TH.id);   /* палитра темы (светлая и ночная) — в CSS */
+$('#moon').textContent=TH.moon||'🌙';
 document.title=S.title;
 const words=S.title.trim().split(/\s+/); const lastWord=words.pop();
 $('#heroTitle').innerHTML=(words.length?esc(words.join(' '))+'<br>':'')+'<span>'+esc(lastWord)+'</span>';
@@ -541,16 +697,27 @@ $('#stats').innerHTML=[
 $('#routeSub').textContent=P.length+' '+plural(P.length,'остановка','остановки','остановок')+' по порядку из таблицы. Нажмите на метку или карточку.';
 $('#foot').innerHTML=esc(S.footer||'')+(S.footer?'<br>':'')+'Сайт собран '+esc(DATA.built);
 
-/* ---------- снег ---------- */
-(function(){const c=$('#snow'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let w,h,f=[];
+/* ---------- снег / частицы темы; ночью — мерцающие звёзды и падающие звёзды ---------- */
+(function(){const c=$('#snow'),x=c.getContext('2d');let w,h,f=[],st=[],met=null;
  const emo=Array.isArray(TH.fx)?TH.fx:null, D=devicePixelRatio;
  function rs(){w=c.width=c.offsetWidth*D;h=c.height=c.offsetHeight*D;const n=Math.round(w*h/(emo?52000:14000)/D);
    f=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.8+.4)*D,s:(emo?Math.random()*.5+.35:Math.random()*.6+.25),d:Math.random()*Math.PI*2,
-     e:emo?emo[Math.floor(Math.random()*emo.length)]:null,z:(12+Math.random()*12)*D,rot:Math.random()*6,vr:(Math.random()-.5)*.02}))}
- rs();addEventListener('resize',rs);let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(c);
- (function t(){if(vis){x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.8)';
+     e:emo?emo[Math.floor(Math.random()*emo.length)]:null,z:(12+Math.random()*12)*D,rot:Math.random()*6,vr:(Math.random()-.5)*.02}));
+   st=Array.from({length:Math.round(w*h/(D*D)/4200)},()=>({x:Math.random()*w,y:Math.random()*h*.72,r:(Math.random()*1.1+.35)*D,p:Math.random()*6.3,v:.008+Math.random()*.03}))}
+ function stars(still){x.fillStyle='#fff';for(const s of st){if(!still)s.p+=s.v;x.globalAlpha=still?.7:.2+.8*Math.abs(Math.sin(s.p));x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}x.globalAlpha=1}
+ rs();
+ /* без анимаций: только неподвижные звёзды ночью */
+ if(RM){const still=()=>{x.clearRect(0,0,w,h);if(DARK)stars(true)};still();onTheme.push(still);addEventListener('resize',()=>{rs();still()});return}
+ addEventListener('resize',rs);let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(c);
+ (function t(){if(vis){x.clearRect(0,0,w,h);
+   if(DARK){stars();
+     /* изредка — падающая звезда */
+     if(!met&&Math.random()<.004)met={x:Math.random()*w*.8+w*.1,y:Math.random()*h*.3,vx:(Math.random()<.5?-1:1)*(6+Math.random()*4)*D,vy:(2.5+Math.random()*2)*D,l:1};
+     if(met){const g=x.createLinearGradient(met.x,met.y,met.x-met.vx*8,met.y-met.vy*8);g.addColorStop(0,'rgba(255,255,255,'+met.l+')');g.addColorStop(1,'rgba(255,255,255,0)');
+       x.strokeStyle=g;x.lineWidth=1.6*D;x.beginPath();x.moveTo(met.x,met.y);x.lineTo(met.x-met.vx*8,met.y-met.vy*8);x.stroke();met.x+=met.vx;met.y+=met.vy;met.l-=.025;if(met.l<=0)met=null}}
+   x.fillStyle=DARK?'rgba(255,255,255,.6)':'rgba(255,255,255,.8)'; const A=DARK?.55:.85;   /* ночью частицы мягче */
    for(const p of f){p.y+=p.s*D;p.d+=.01;p.x+=Math.sin(p.d)*(emo?.8:.4);if(p.y>h+30){p.y=-30;p.x=Math.random()*w}
-     if(p.e){p.rot+=p.vr;x.save();x.globalAlpha=.85;x.translate(p.x,p.y);x.rotate(p.rot);x.font=p.z+'px serif';x.fillText(p.e,0,0);x.restore()}
+     if(p.e){p.rot+=p.vr;x.save();x.globalAlpha=A;x.translate(p.x,p.y);x.rotate(p.rot);x.font=p.z+'px serif';x.fillText(p.e,0,0);x.restore()}
      else{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}}}requestAnimationFrame(t)})();})();
 
 /* ---------- карточки ---------- */
@@ -742,7 +909,7 @@ if(matchMedia('(pointer:coarse)').matches){const h=$('#mapHint');h.classList.add
 
 /* кнопки районов */
 const chips=$('#chips');
-let ch='<button class="chip play" id="playBtn">▶ Поехали!</button><button class="chip" data-a="*">Весь маршрут</button>';
+let ch='<button class="chip play" id="playBtn">▶ Поехали!</button><button class="chip dice" id="rndBtn"><i>🎲</i> Случайное место</button><button class="chip" data-a="*">Весь маршрут</button>';
 areas.forEach(a=>{if(P.filter(p=>p.area===a&&p.w).length)ch+='<button class="chip" data-a="'+esc(a)+'">'+esc(a)+'</button>'});
 chips.innerHTML=ch;
 chips.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;flyTo(a==='*'?fitAll():fit(P.filter(p=>p.area===a&&p.w).map(p=>p.w),56,16.5),800)});
@@ -774,6 +941,12 @@ async function play(){
 }
 function stopPlay(){rat.run++;rat.on=false;ratEl.style.display='none';$('#playBtn').textContent='▶ Поехали!'}
 chips.addEventListener('click',e=>{if(e.target.id==='playBtn')play()});
+/* 🎲 «Случайное место»: камера летит к случайной точке (не к той, что уже открыта) */
+chips.addEventListener('click',e=>{const b=e.target.closest('#rndBtn');if(!b)return;
+  const idx=P.map((p,i)=>i).filter(i=>P[i].w&&i!==active);if(!idx.length)return;
+  if(rat.on)stopPlay();const i=idx[Math.floor(Math.random()*idx.length)];
+  b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll');
+  select(i,{fly:true});toast('🎲 Выпало: №'+P[i].n+' — '+((P[i].icon?P[i].icon+' ':'')+P[i].title))});
 $('#heroPlay').onclick=()=>{$('#route').scrollIntoView({behavior:'smooth'});setTimeout(()=>{if(!rat.on)play()},700)};
 
 /* подсветка метки при прокрутке карточек (на широком экране) */
@@ -864,11 +1037,143 @@ document.querySelectorAll('.place').forEach(el=>io2.observe(el));
   const o=new IntersectionObserver(es=>{if(Date.now()-lock<900)return;es.forEach(e=>{if(e.isIntersecting)set(e.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
   links.forEach(a=>{const el=document.getElementById(a.dataset.t);if(el)o.observe(el)});
 })();
+/* ================= приколюхи ================= */
+/* дождь из эмодзи сверху (сыр, праздник) */
+let rainId=0;
+function rain(set,n,ms){if(RM)return;const id=++rainId,c=$('#confetti'),x=c.getContext('2d'),D=devicePixelRatio;c.width=innerWidth*D;c.height=innerHeight*D;
+  const ps=Array.from({length:n},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.6-20*D,vy:(2+Math.random()*3)*D,vx:(Math.random()-.5)*2*D,r:Math.random()*6,vr:(Math.random()-.5)*.08,
+    e:set[Math.floor(Math.random()*set.length)],s:(18+Math.random()*16)*D}));
+  const t0=performance.now();(function f(t){if(id!==rainId)return;x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04*D;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.font=p.s+'px serif';x.fillText(p.e,0,0);x.restore()});
+    if(t-t0<ms)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
 /* день рождения ДИ — конфетти при открытии */
-if(TH.party)setTimeout(()=>{try{const c=$('#confetti');if(!c)return;const x=c.getContext('2d');c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;
-  const ps=Array.from({length:60},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.5,vy:(2+Math.random()*3)*devicePixelRatio,vx:(Math.random()-.5)*2,r:Math.random()*6,e:TH.fx[Math.floor(Math.random()*TH.fx.length)],s:(18+Math.random()*14)*devicePixelRatio}));
-  const t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.03;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.font=p.s+'px serif';x.fillText(p.e,0,0);x.restore()});
-    if(t-t0<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}catch(e){}},900);
+if(TH.party)setTimeout(()=>rain(TH.fx,60,3500),900);
+/* пасхалка: сырный дождь */
+function cheese(){rain(['🧀','🧀','🧀','🐀','✨'],70,4200);toast('🧀 Пасхалка! Крыса угощает всех сыром',3200)}
+
+/* крыса пищит: случайная фраза; 5 нажатий подряд — сырный дождь */
+const SAY=['Пи-пи! Я тут! 👋','Щекотно! 🤭','Хвост не трогать — он для равновесия!','Сыр есть? А если найду? 🧀','Я на полевых испытаниях 🧪','Тсс… я прячусь. Уже нет.',
+  'Норильск, я твоя! ❄️','Инновация дня: бегать ещё быстрее','Мороз? У меня шуба 🧥','Ищите меня на карте 🗺','Пи! Это был тест-драйв 🚀','Я не толстая, я в пуховике'];
+const SAY_NIGHT=['Пи… я почти сплю 😴','Ночью прятаться проще всего 🌙','Кто не спит — тот ищет крысу'];
+let taps=0,tapT=0,lastSay='';
+function squeak(){taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,5000);
+  try{window.Telegram.WebApp.HapticFeedback.impactOccurred('light')}catch(e){}
+  if(taps>=5){taps=0;cheese();return ['Ловите сыр! 🧀',true]}
+  if(taps===4)return ['Ещё разок — и будет сюрприз 🧀',false];
+  const pool=SAY.concat(DARK?SAY_NIGHT:[],TH.say?[TH.say,TH.say]:[]).filter(t=>t!==lastSay);
+  lastSay=pool[Math.floor(Math.random()*pool.length)];return [lastSay,false]}
+/* крыса на обложке: останавливается, подпрыгивает и говорит фразу в облачке */
+(function(){const hr=$('#heroRat'),trail=$('#trail');let bub=null,bubT=0;
+  function tap(){const msg=squeak()[0];hr.classList.remove('wait');void hr.offsetWidth;hr.classList.add('wait');
+    if(bub)bub.remove();bub=document.createElement('div');bub.className='squeak';bub.textContent=msg;trail.appendChild(bub);
+    const r=hr.getBoundingClientRect(),tr=trail.getBoundingClientRect(),bw=bub.offsetWidth,c=r.left+r.width/2-tr.left;
+    bub.style.left=Math.max(bw/2+8,Math.min(tr.width-bw/2-8,c))+'px';   /* облачко не уезжает за край экрана */
+    clearTimeout(bubT);bubT=setTimeout(()=>{hr.classList.remove('wait');const b=bub;bub=null;if(b){b.classList.add('out');setTimeout(()=>b.remove(),300)}},1900)}
+  hr.addEventListener('click',tap);
+  hr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  /* крыса в подвале тоже пищит */
+  const fr=$('footer .r');fr.title='Погладь крысу';fr.addEventListener('click',()=>{const r=squeak();if(!r[1])toast('🐀 '+r[0])});
+})();
+/* набрать на клавиатуре «сыр» (или cheese) — тоже сырный дождь */
+let kb='';addEventListener('keydown',e=>{if(!e.key||e.key.length!==1||e.ctrlKey||e.metaKey)return;kb=(kb+e.key.toLowerCase()).slice(-6);if(/сыр$|cheese$/.test(kb)){kb='';cheese()}});
+
+/* приветствие по времени суток (Норильск) */
+(function(){const h=NOW.getHours(),m=NOW.getMonth()+1,night=isNight();
+  const g=night?'🌙 Доброй ночи':h<12?'☀️ Доброе утро':h<18?'🌤 Добрый день':'🌆 Добрый вечер';
+  $('#greet').textContent=g+', искатели крысы!'+(night?((m===6||m===7)?' Солнце, правда, не в курсе.':' Крыса тоже не спит.'):'')})();
+
+/* «Крыса дня»: факт или цитата на каждый день; нажмите — следующий */
+(function(){const F=[
+  [0,'Крысы смеются, когда их щекочут, — только на ультразвуке, человеку не слышно.'],
+  [1,'«Я не потерялась — я провожу полевые испытания»'],
+  [0,'Зубы у крыс растут всю жизнь, поэтому им всё время нужно что-нибудь грызть.'],
+  [1,'«Мороз минус сорок? Значит, шуба работает»'],
+  [0,'Хвост помогает крысе держать равновесие и сбрасывать лишнее тепло.'],
+  [1,'«Инновация — это когда сыр сам находит крысу»'],
+  [0,'Крысы — компанейские звери: в одиночку им скучно.'],
+  [1,'«Хорошо спрятанная крыса — та, которую ищут всем отделом»'],
+  [0,'Крысы хорошо запоминают дорогу и быстро учат лабиринты.'],
+  [1,'«Пилотный проект „Найди крысу“ успешно масштабируется»'],
+  [0,'Усы для крысы — как сенсоры: ими она ощупывает дорогу в темноте.'],
+  [1,'«Сыр — это не еда. Это мотивация»'],
+  [0,'Крысы неплохо плавают.'],
+  [1,'«Лучший маршрут — тот, где угощают»'],
+  [0,'По восточному календарю год Крысы открывает двенадцатилетний цикл.'],
+  [1,'«Полярная ночь — идеальное время для пряток»']];
+  let i=Math.floor(Date.UTC(NOW.getFullYear(),NOW.getMonth(),NOW.getDate())/864e5)%F.length,first=true;
+  function show(){const f=F[i],t=$('#rdT');$('#rdLabel').textContent='Крыса дня · '+(f[0]?'цитата':'факт');$('#rdText').textContent=f[1];
+    t.classList.remove('flip');if(!first){void t.offsetWidth;t.classList.add('flip')}first=false}
+  show();$('#ratday').onclick=()=>{i=(i+1)%F.length;show()};
+})();
+
+/* полоска прогресса прокрутки: по ней бежит крыса */
+(function(){const bar=$('#progBar'),rt=$('#progRat'),pr=$('#progress');let q=0;
+  function upd(){q=0;const H=document.documentElement.scrollHeight-innerHeight,p=H>0?Math.min(1,Math.max(0,scrollY/H)):0;
+    bar.style.transform='scaleX('+p+')';pr.classList.toggle('on',p>.01);rt.style.transform='translateX('+(p*(document.documentElement.clientWidth-20))+'px) scaleX(-1)'}
+  addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd()})();
+
+/* ушли на другую вкладку — крыса скучает */
+document.addEventListener('visibilitychange',()=>{document.title=document.hidden?'🐀 Крыса скучает… возвращайтесь!':S.title});
+try{console.log('%c🐀 Пи! Нашли консоль — найдёте и крысу. Подсказка: наберите «сыр».','font:600 14px sans-serif')}catch(e){}
+
+
+/* ---------- 3D-крыса: three.js грузится, только когда блок виден ---------- */
+(function(){
+ const box=document.getElementById('rat3d'); if(!box)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; let started=false;
+ const io3=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!started){started=true;io3.disconnect();load()}},{rootMargin:'250px'}); io3.observe(box);
+ function fail(){box.innerHTML='<div class="r3-fail">🐀</div>'}
+ function load(){if(window.THREE)return build();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=()=>{try{build()}catch(e){fail()}};s.onerror=fail;document.head.appendChild(s)}
+ function build(){
+  const T3=window.THREE,W=()=>box.clientWidth,H=()=>box.clientHeight;
+  const R=new T3.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(W(),H());R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.outputEncoding=T3.sRGBEncoding;
+  box.prepend(R.domElement);
+  const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(34,W()/H(),.1,100);const fitCam=()=>{const k=W()/H()<1.6?1.35:1;cam.position.set(3.5*k,2.15*k,3.9*k);cam.lookAt(0,.8,-.05)};fitCam();
+  scene.add(new T3.HemisphereLight(0xffffff,0x8a94a8,.75));
+  const sun=new T3.DirectionalLight(0xffffff,1.05);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=sun.shadow.camera.bottom=-4;sun.shadow.camera.right=sun.shadow.camera.top=4;scene.add(sun);
+  const rim=new T3.DirectionalLight(0xffc8de,.55);rim.position.set(-4,3,-3);scene.add(rim);
+  /* материалы: белая шубка, чёрный «капюшон», розовые нос, уши, лапки, хвост */
+  const fur=new T3.MeshStandardMaterial({color:0xf6f3ee,roughness:.9}),hood=new T3.MeshStandardMaterial({color:0x101013,roughness:.7}),
+        pink=new T3.MeshStandardMaterial({color:0xf0a3b5,roughness:.55}),eyeM=new T3.MeshStandardMaterial({color:0x07070b,roughness:.1,metalness:.2}),glintM=new T3.MeshBasicMaterial({color:0xffffff});
+  const sph=(r,m,sx,sy,sz)=>{const g=new T3.Mesh(new T3.SphereGeometry(r,40,28),m);g.scale.set(sx||1,sy||1,sz||1);g.castShadow=true;return g};
+  const rat=new T3.Group();scene.add(rat);
+  const body=sph(1,fur,.95,.78,1.45);body.position.set(0,.86,-.1);rat.add(body);
+  const shoulders=sph(1,hood,.9,.75,.72);shoulders.position.set(0,.99,.55);rat.add(shoulders);
+  const stripe=sph(1,hood,.2,.12,1.12);stripe.position.set(0,1.56,-.38);rat.add(stripe);
+  const head=new T3.Group();head.position.set(0,1.2,1.05);rat.add(head);
+  head.add(sph(1,hood,.58,.52,.7));
+  const snout=sph(1,hood,.36,.32,.52);snout.position.set(0,-.08,.55);head.add(snout);
+  const nose=sph(.11,pink);nose.position.set(0,-.06,1.03);head.add(nose);
+  const ears=[-1,1].map(s=>{const e=new T3.Group();const o=sph(1,hood,.3,.34,.07),i=sph(1,pink,.22,.26,.05);i.position.z=.035;e.add(o,i);e.position.set(.38*s,.45,-.05);e.rotation.set(-.2,.35*s,.25*s);head.add(e);return e});
+  const eyes=[-1,1].map(s=>{const e=sph(.1,eyeM);e.position.set(.33*s,.12,.42);head.add(e);const g=new T3.Mesh(new T3.SphereGeometry(.03,10,8),glintM);g.position.set(.37*s,.17,.5);head.add(g);return e});
+  const wm=new T3.LineBasicMaterial({color:0xcfcfcf});[-1,1].forEach(s=>[0,1,2].forEach(k=>{head.add(new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(.17*s,-.1+k*.05,.95),new T3.Vector3(.78*s,-.13+k*.12,.86-k*.08)]),wm))}));
+  [[-.45,.18,.9],[.45,.18,.9],[-.55,.18,-.78],[.55,.18,-.78]].forEach(p=>{const l=sph(.16,pink,1,.55,1.35);l.position.set(p[0],p[1],p[2]);rat.add(l)});
+  const N=28,tail=[];for(let i=0;i<N;i++){const t=sph(.12*(1-i/N)+.025,pink);rat.add(t);tail.push(t)}
+  const placeTail=t=>{for(let i=0;i<N;i++){const u=i/(N-1);tail[i].position.set(Math.sin(t*2+u*4)*.38*u,.55-u*.4+Math.sin(u*3.1)*.25,-1.45-u*2.1)}};
+  const ground=new T3.Mesh(new T3.CircleGeometry(2.8,48),new T3.ShadowMaterial({opacity:.22}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  /* управление: тянем — крутим, нажали — прыжок и писк */
+  let rotY=-.55,vel=0,drag=null,jump=0;const el=R.domElement;
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,m:0}});
+  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.m+=Math.abs(dx);rotY+=dx*.012;vel=dx*.012});
+  addEventListener('pointerup',()=>{if(drag&&drag.m<6&&jump<=0){jump=1;squeak()}drag=null});
+  const PH=['Пи-пи! 🧀','Я тут главная!','Покрути ещё!','Сыр есть?','Не щекочи!','Где мой капюшон?','Я спряталась? Нет!'];
+  function squeak(){const b=document.createElement('div');b.className='r3-bubble';b.textContent=PH[Math.floor(Math.random()*PH.length)];box.appendChild(b);setTimeout(()=>b.remove(),1700);try{window.Telegram.WebApp.HapticFeedback.impactOccurred('light')}catch(_){}}
+  addEventListener('resize',()=>{R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix();fitCam()});
+  let vis=true;new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(box);
+  const t0=performance.now();
+  (function loop(now){requestAnimationFrame(loop);if(!vis)return;const t=(now-t0)/1000,m=reduce?0:1;
+   if(!drag){vel*=.94;rotY+=vel+.004*m}
+   const br=Math.sin(t*2.2)*.02*m;body.scale.set(.95+br,.78+br,1.45);
+   head.rotation.y=Math.sin(t*.7)*.35*m;head.rotation.x=Math.sin(t*1.3)*.08*m;
+   nose.position.z=1.03+Math.sin(t*18)*.015*(Math.sin(t*.9)>0?1:0)*m;
+   ears[0].rotation.z=-.25-Math.max(0,Math.sin(t*3.1)-.92)*3*m;ears[1].rotation.z=.25+Math.max(0,Math.sin(t*2.7+1)-.92)*3*m;
+   const bl=(t%4)<.12?.12:1;eyes.forEach(e=>e.scale.y=bl);
+   placeTail(t*m);
+   rat.rotation.y=rotY;rat.position.y=0;
+   if(jump>0){jump=Math.max(0,jump-.022);const p=1-jump;rat.position.y=Math.sin(p*Math.PI)*.9;rat.rotation.y=rotY+p*Math.PI*2}
+   R.render(scene,cam)})(t0);
+ }
+})();
 window.__map={refreshTiles(){lastStyle='';render()}};
 /* пока карту не трогали — при смене размера окна снова показываем весь маршрут */
 let touched=false; ['pointerdown','wheel'].forEach(ev=>mapEl.addEventListener(ev,e=>{if(!e.target.closest('.layers'))touched=true},{passive:true}));
@@ -881,4 +1186,4 @@ setView(fitAll()||{x:proj(69.35,88.2).x,y:proj(69.35,88.2).y,z:11});
 </script>
 </body>
 </html>
-<!--v:39bf522c2a7af22c-->
+<!--v:98a1a50fdc876978-->
