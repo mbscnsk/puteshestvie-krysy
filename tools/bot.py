@@ -266,9 +266,9 @@ class Bot:
         self.changed = False
         self.history = load(os.path.join(DATA, "history.json"), [])
         self.who = ""
-        self.need_date = set()
+        self.need_date = set()    # новые места, у которых человек не указал дату, — спросим
         self.acks = {}            # подтверждения на пачки фото
-        self.saw_private = False  # был живой диалог в личке → остаёмся на связи  # новые места, у которых человек не указал дату, — спросим
+        self.saw_private = False  # был живой диалог в личке → остаёмся на связи
         from game import Game
         self.game = Game(self)
 
@@ -378,7 +378,7 @@ class Bot:
             "• фото с подписью «Название; дата; описание» — сразу новое место (без даты — спрошу);\n"
             "• потом геопозиция (📎 → Геопозиция) или ссылка из Яндекс/Google Карт — это точка места;\n"
             "• фото, отправленное файлом (📎 → Файл), приносит свою геометку — точка поставится сама.\n\n"
-            "Я просыпаюсь раз в 5 минут, а пока мы переписываемся — отвечаю сразу.\n"
+            "Я просыпаюсь раз в 5 минут, а пока мы переписываемся — отвечаю сразу. Если кнопка «думает» — значит, я дремлю: отвечу в течение 5 минут.\n"
             "/list — все места, /gde — где крыса сейчас, /cancel — отменить.")
 
     # ================= пошаговый мастер и редактирование (только в личке с ботом) =================
@@ -667,20 +667,75 @@ class Bot:
         self.reply(msg, "✏️ Какое место поправить?" + (" (показаны последние 15)" if len(mine) > 15 else ""),
                    markup={"inline_keyboard": rows})
 
+    def edit_markup(self, p):
+        """Кнопки под сообщением «место добавлено»: сразу видно, что можно поправить."""
+        return {"inline_keyboard": [[{"text": "✏️ Изменить", "callback_data": f"e:{p['id']}"},
+                                     {"text": "🗺 Открыть карту", "web_app": {"url": SITE}}]]}
+
     def card(self, msg, p):
         hid = not p.get("show", True)
+        desc = p.get("desc") or "без описания"
         t = (f"{p.get('icon') or '📍'} {p['title']}\n📅 {p.get('date') or 'без даты'}\n"
-             f"📝 {p.get('desc') or 'без описания'}\n🗺 {'точка на карте есть' if p.get('lat') is not None else 'точки нет'}\n"
-             f"📸 фото: {len(p.get('photos', []))}" + ("\n🙈 скрыто с сайта" if hid else ""))
+             f"📝 {desc[:300] + ('…' if len(desc) > 300 else '')}\n🗺 {'точка на карте есть' if p.get('lat') is not None else 'точки нет'}\n"
+             f"📸 фото: {len(p.get('photos', []))}" + ("\n🙈 скрыто с сайта" if hid else "") + "\n\nЧто поправить? 👇")
         i = p["id"]
         rows = [[{"text": "✏️ Название", "callback_data": f"f:{i}:title"}, {"text": "📅 Дата", "callback_data": f"f:{i}:date"}],
                 [{"text": "📝 Описание", "callback_data": f"f:{i}:desc"}, {"text": "📍 Точка", "callback_data": f"f:{i}:geo"}],
-                [{"text": "📸 Добавить фото", "callback_data": f"f:{i}:photo"},
-                 {"text": "👀 Вернуть на сайт", "callback_data": f"f:{i}:show"} if hid else {"text": "🙈 Скрыть", "callback_data": f"f:{i}:hide"}],
+                [{"text": "📸 Добавить фото", "callback_data": f"f:{i}:photo"}, {"text": "🗑 Убрать фото", "callback_data": f"f:{i}:rm"}],
+                [{"text": "👀 Вернуть на сайт", "callback_data": f"f:{i}:show"} if hid else {"text": "🙈 Скрыть с сайта", "callback_data": f"f:{i}:hide"}],
                 [{"text": "🗺 Открыть карту", "web_app": {"url": SITE}}]]
         if msg["chat"]["type"] != "private":
             rows = rows[:-1]
-        self.replies.append({"chat_id": msg["chat"]["id"], "text": t, "reply_markup": {"inline_keyboard": rows}})
+        r = {"chat_id": msg["chat"]["id"], "reply_markup": {"inline_keyboard": rows}}
+        cover = next((ph["src"] for ph in p.get("photos", []) if os.path.exists(os.path.join(ROOT, ph["src"]))), None)
+        if cover:  # карточка с первым фото — сразу видно, о каком месте речь
+            r.update(method="sendPhoto", photo_path=cover, caption=t)
+        else:
+            r["text"] = t
+        self.replies.append(r)
+
+    def photo_list(self, msg, p):
+        """Фото места по одному с кнопкой «Убрать». Убрать можно только присланные через Telegram."""
+        mine = [ph for ph in p.get("photos", []) if os.path.basename(ph["src"]).startswith("tg_")]
+        if not mine:
+            self.reply(msg, "У этого места нет фото из Telegram. Фото, добавленные с компьютера, убирает владелец в папке «Фото».")
+            return
+        n = len(mine)
+        for k, ph in enumerate(mine[:10], 1):
+            u = os.path.basename(ph["src"])[3:-4]
+            r = {"chat_id": msg["chat"]["id"], "caption": f"Фото {k} из {n}",
+                 "reply_markup": {"inline_keyboard": [[{"text": "🗑 Убрать это фото", "callback_data": f"x:{p['id']}:{u}"[:64]}]]}}
+            if os.path.exists(os.path.join(ROOT, ph["src"])):
+                r.update(method="sendPhoto", photo_path=ph["src"])
+            else:
+                r.update(text=f"Фото {k} из {n} (превью недоступно)")
+                r.pop("caption")
+            self.replies.append(r)
+        if n > 10:
+            self.reply(msg, f"Показал первые 10 из {n}.")
+
+    def photo_remove(self, msg, p, u, undo=False):
+        src = f"photos/{p['id']}/tg_{u}.jpg"
+        removed = p.setdefault("removed", [])
+        if undo:
+            ph = next((x for x in removed if x["src"] == src), None)
+            if not ph:
+                self.reply(msg, "Это фото уже не вернуть из бота — оно ушло в архив при синхронизации. Владелец может вернуть его из папки «Фото/_Архив».")
+                return
+            removed.remove(ph)
+            p["photos"].append(ph)
+            self.touched(p, "фото возвращено")
+            self.reply(msg, "↩️ Фото вернулось на сайт.")
+            return
+        ph = next((x for x in p.get("photos", []) if x["src"] == src), None)
+        if not ph:
+            self.reply(msg, "Этого фото уже нет на сайте.")
+            return
+        p["photos"].remove(ph)
+        removed.append(ph)  # файл не удаляем: при синхронизации на Mac оно уйдёт в «Фото/_Архив»
+        self.touched(p, "убрано фото")
+        self.reply(msg, f"🗑 Фото убрано с сайта (осталось {len(p['photos'])}).",
+                   markup={"inline_keyboard": [[{"text": "↩️ Вернуть", "callback_data": f"u:{p['id']}:{u}"[:64]}]]})
 
     def touched(self, p, what):
         p["upd"] = int(time.time())  # синхронизация с Mac перенесёт правку в таблицу
@@ -712,6 +767,8 @@ class Bot:
             return
         if parts[0] == "e":
             self.card(msg, p)
+        elif parts[0] in ("x", "u") and len(parts) == 3:
+            self.photo_remove(msg, p, parts[2], undo=parts[0] == "u")
         elif parts[0] == "h":
             p["show"] = False
             self.touched(p, "скрыто с сайта")
@@ -722,6 +779,8 @@ class Bot:
                 self.reply(msg, f"Скрыть «{p['title']}» с сайта? Ничего не удалится, вернуть можно в любой момент.",
                            markup={"inline_keyboard": [[{"text": "🙈 Да, скрыть", "callback_data": f"h:{p['id']}"},
                                                         {"text": "Нет", "callback_data": f"e:{p['id']}"}]]})
+            elif f == "rm":
+                self.photo_list(msg, p)
             elif f == "show":
                 p["show"] = True
                 self.touched(p, "снова на сайте")
@@ -730,6 +789,9 @@ class Bot:
                 fl = {"kind": "edit", "pid": p["id"], "field": f, "t": msg["date"], "photos": 0}
                 self.state.setdefault("flow", {})[uid] = fl
                 text, k = self.PROMPTS[f]
+                now = {"date": p.get("date") or "без даты", "desc": p.get("desc") or "без описания"}.get(f)  # название и так в заголовке
+                if now:
+                    text = f"Сейчас: «{now[:300]}»\n" + text
                 mk = {"date": self.kb([{"text": "Сегодня"}, {"text": "Вчера"}], [{"text": "Не помню"}]),
                       "desc": self.kb([self.B_CLEAR]), "geo": self.geo_kb(fl, p), "photo": self.kb([self.B_DONE])}.get(k, self.kb())
                 self.reply(msg, f"«{p['title']}»\n" + text + (self.GEO_HELP if f == "geo" else ""), markup=mk)
@@ -938,7 +1000,9 @@ class Bot:
                     self.changed = True
                     geo = "" if p.get("lat") is not None else "\nОсталось прислать геопозицию (📎 → Геопозиция) — и место будет на карте."
                     self.reply(msg, (f"📅 Записал: «{p['title']}» — {d}." if d else f"📅 Хорошо, «{p['title']}» будет без даты.") + geo,
-                               markup={"remove_keyboard": True, "selective": True})
+                               markup=self.menu_kb() if msg["chat"]["type"] == "private" else {"remove_keyboard": True, "selective": True})
+                    if msg["chat"]["type"] == "private":
+                        self.card(msg, p)
                 return
         # место из вложения «Геопозиция» с названием
         if msg.get("venue"):
@@ -961,7 +1025,8 @@ class Bot:
                 return
             p["lat"], p["lon"] = round(loc["latitude"], 6), round(loc["longitude"], 6)
             self.changed = True
-            self.reply(msg, f"📍 Точка для «{p['title']}» сохранена. Скоро будет на сайте.", button=True)
+            self.reply(msg, f"📍 Точка для «{p['title']}» сохранена. Скоро будет на сайте.", button=True,
+                       markup=self.edit_markup(p) if private else None)
             return
         # фото (или картинка файлом)
         file_id = unique = None
@@ -1005,7 +1070,7 @@ class Bot:
                         else f"🐀 Добавлено в «{p['title']}» (фото: {len(p['photos'])}).")
                 q = self.ask_date(msg, p)
                 self.reply(msg, f"{head}{hint}\nНа сайте — через 5–15 минут.{q}", button=p.get("lat") is not None,
-                           markup=DATE_KB if q else None)
+                           markup=DATE_KB if q else (self.edit_markup(p) if private else None))
             return
         # текстом: «Название; дата; описание; координаты»
         if text and not text.startswith("/"):
@@ -1031,7 +1096,7 @@ class Bot:
                 st["last"][uid] = {"id": p["id"], "t": msg["date"]}
                 q = self.ask_date(msg, p)
                 self.reply(msg, f"🐀 Место «{p['title']}» добавлено." + ("" if p.get("lat") is not None else " Пришлите геопозицию.") + q,
-                           markup=DATE_KB if q else None)
+                           markup=DATE_KB if q else (self.edit_markup(p) if private else None))
             else:
                 self.reply(msg, self.HELP)
 
