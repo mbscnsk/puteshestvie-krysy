@@ -71,6 +71,7 @@ def build(inline_path=None):
         "cover": (photo_src({"src": cover}) if cover else None),
         "game": load("game.json", None),
         "history": load("history.json", [])[-80:],
+        "preview": {k: v for k, v in (load("map_preview.json", {}) or {}).items() if k != "key"} or None,
         "built": datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc).astimezone(
             datetime.timezone(datetime.timedelta(hours=7))).strftime("%d.%m.%Y %H:%M"),  # время Норильска
     }

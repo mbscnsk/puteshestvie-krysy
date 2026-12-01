@@ -311,4 +311,21 @@ class Game:
         return {"status": g["status"], "hidden_at": g.get("hidden_at"), "found_at": g.get("found_at"),
                 "found_name": g.get("found_name"), "round": g.get("round", 0),
                 "rounds": [{k: r.get(k) for k in ("round", "hidden_name", "finder", "hidden_at", "found_at", "caption", "place")}
-                           for r in g.get("rounds", [])][-30:]}
+                           for r in g.get("rounds", [])][-30:],
+                "stats": self.stats()}
+
+    def stats(self):
+        """Зал славы: считается по всем раундам, а не только по последним 30."""
+        hid, fnd, fast, long_ = {}, {}, None, None
+        for r in self.g.get("rounds", []):
+            h, f = r.get("hidden_name") or "?", r.get("finder") or "?"
+            hid[h] = hid.get(h, 0) + 1
+            fnd[f] = fnd.get(f, 0) + 1
+            if r.get("hidden_at") and r.get("found_at"):
+                d = r["found_at"] - r["hidden_at"]
+                if fast is None or d < fast["sec"]:
+                    fast = {"sec": d, "who": f, "round": r.get("round")}
+                if long_ is None or d > long_["sec"]:
+                    long_ = {"sec": d, "who": h, "round": r.get("round")}
+        top = lambda m: sorted(([k, v] for k, v in m.items()), key=lambda x: (-x[1], x[0]))[:10]
+        return {"total": len(self.g.get("rounds", [])), "hiders": top(hid), "finders": top(fnd), "fastest": fast, "longest": long_}

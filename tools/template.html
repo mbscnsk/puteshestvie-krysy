@@ -113,6 +113,11 @@ section{scroll-margin-top:10px}
 .map.dragging{cursor:grabbing}
 @media (max-width:900px){.map{height:62vh;min-height:360px}}
 .tiles{position:absolute;inset:0;overflow:hidden;z-index:0}
+.map-prev{position:absolute;z-index:0;max-width:none;pointer-events:none;user-select:none;transition:opacity .4s}
+
+.map.dk .map-prev{filter:invert(.92) hue-rotate(180deg) brightness(.85) saturate(.6)}
+.map.layer-scheme .map-prev{opacity:.4;filter:grayscale(.6)}
+.map.dk.layer-scheme .map-prev{opacity:.3;filter:invert(.92) hue-rotate(180deg) grayscale(.6)}
 .hero.has-photo .aurora{opacity:.35}
 .tiles .tile{position:absolute;pointer-events:none;transition:opacity .3s}
 .tiles .tile img{position:absolute;inset:0;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
@@ -318,6 +323,15 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 .g-last b{color:var(--ink)}
 @media (max-width:600px){.game-in{grid-template-columns:auto 1fr;padding:16px}.g-btns{grid-column:1/-1}.btn-game{width:100%}.g-txt h3{font-size:19px}}
 /* летопись */
+.fame{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.fame .fc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.fame h4{margin:0 0 8px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.fame ol{margin:0;padding:0;list-style:none}
+.fame li{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:14.5px}
+.fame li:first-child{border-top:0}
+.fame li .m{width:24px;text-align:center}
+.fame li b{margin-left:auto;font-variant-numeric:tabular-nums}
+.fame .rec{font-size:14.5px;line-height:1.5}
 .chron{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ch{position:relative;display:flex;gap:12px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
 .ch:hover{transform:translateY(-3px) rotate(-.4deg)}
@@ -416,7 +430,7 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 .trail .rat.wait span{animation:jump .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes jump{0%{transform:none}35%{transform:translateY(-28px) rotate(-14deg) scale(1.1)}70%{transform:translateY(0) rotate(6deg)}100%{transform:none}}
 .squeak{position:absolute;bottom:66px;z-index:3;transform:translateX(-50%);padding:8px 12px;border-radius:16px;background:#fff;color:#1c1a22;font-size:14px;font-weight:700;
-  white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;animation:sq .35s cubic-bezier(.3,1.6,.5,1) both}
+  width:max-content;max-width:min(280px,80vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;animation:sq .35s cubic-bezier(.3,1.6,.5,1) both}
 .squeak::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .squeak.out{opacity:0;transition:opacity .3s}
 @keyframes sq{from{opacity:0;scale:.5;translate:0 10px}}
@@ -428,14 +442,21 @@ footer .r:active{transform:scale(1.3) rotate(-10deg)}
   background:radial-gradient(120% 120% at 75% 35%,color-mix(in srgb,var(--accent) 16%,var(--card)),var(--card));border:1px solid var(--line);box-shadow:var(--shadow)}
 .r3 h3{margin:4px 0;font-size:20px;line-height:1.2}
 .r3 p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
-.r3-stage{position:relative;height:250px;cursor:grab;touch-action:pan-y}
+.r3-stage{position:relative;height:300px;cursor:grab;touch-action:pan-y}
 .r3-stage:active{cursor:grabbing}
 .r3-stage canvas{display:block;width:100%!important;height:100%!important}
 .r3-stage .r3-hint{position:absolute;right:6px;bottom:4px;font-size:11px;color:var(--muted);pointer-events:none;opacity:.8}
 .r3-bubble{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px 11px;
-  font-weight:700;font-size:13px;box-shadow:var(--shadow);animation:r3b 1.7s ease both;pointer-events:none;white-space:nowrap;z-index:2}
+  font-weight:700;font-size:13px;box-shadow:var(--shadow);animation:r3b 2.6s ease both;pointer-events:none;width:max-content;max-width:min(300px,86%);text-align:center;z-index:2}
 @keyframes r3b{0%{opacity:0;transform:translate(-50%,8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .r3-fail{display:grid;place-items:center;height:100%;font-size:90px}
+.r3-ui{margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.r3-ui .btn-game{padding:11px 16px;font-size:14px}
+.r3-ui .btn-game:disabled{opacity:.55;filter:saturate(.5)}
+.r3-msg{min-height:20px;font-weight:700;font-size:14px;color:var(--ink)}
+.r3-msg.pop{animation:r3m .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes r3m{from{transform:scale(.85);opacity:0}}
+@media (max-width:600px){.r3-ui{align-items:stretch}}
 @media (max-width:600px){.r3{grid-template-columns:1fr;padding:14px}.r3-stage{height:230px}}
 /* «Крыса дня» */
 .ratday-wrap{margin-top:12px}
@@ -452,9 +473,9 @@ footer .r:active{transform:scale(1.3) rotate(-10deg)}
 .rd-more{flex:none;color:var(--muted);font-size:18px;transition:transform .4s}
 .ratday:hover .rd-more{transform:rotate(180deg)}
 /* полоска прогресса прокрутки с бегущей крысой */
-.progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:70;pointer-events:none}
+.progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:70;pointer-events:none;transform:translateZ(0)}
 .progress i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),var(--accent2),var(--teal));border-radius:0 3px 3px 0}
-.progress b{position:absolute;left:0;top:1px;font-size:15px;line-height:1;opacity:0;transition:opacity .3s;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.progress b{position:absolute;left:0;top:1px;font-size:15px;line-height:1;opacity:0;transition:opacity .3s;will-change:transform;backface-visibility:hidden}  /* без filter: на iPhone тень у движущейся эмодзи оставляла шлейф */
 .progress.on b{opacity:1}
 /* всплывающая подсказка */
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:140;width:max-content;max-width:min(92vw,420px);padding:10px 16px;border-radius:16px;
@@ -502,7 +523,8 @@ footer .r:active{transform:scale(1.3) rotate(-10deg)}
 <div class="wrap stats"><div class="stats-in" id="stats"></div></div>
 <div class="wrap ratday-wrap"><button class="ratday" id="ratday" aria-label="Крыса дня: показать следующий факт"><span class="rd-ico" aria-hidden="true">🐀</span><span class="rd-t" id="rdT"><small id="rdLabel">Крыса дня</small><span id="rdText"></span></span><span class="rd-more" aria-hidden="true">↻</span></button></div>
 <div class="wrap rat3d-wrap"><div class="r3">
-  <div><div class="g-kicker">Знакомьтесь</div><h3>Крыса собственной персоной</h3><p>Белая шубка и чёрный «капюшон» — как на фото у Яна. Покрутите её пальцем, а если нажать — подпрыгнет.</p></div>
+  <div><div class="g-kicker">Знакомьтесь</div><h3>Крыса собственной персоной</h3><p>Белая шубка и чёрный «капюшон» — как на фото у Яна. Покрутите её пальцем, нажмите — подпрыгнет. А ещё она умеет прятаться: каждый раз за новыми предметами.</p>
+  <div class="r3-ui"><button class="btn-game" id="r3hide" hidden>🙈 Спрятать крысу</button><div class="r3-msg" id="r3msg" aria-live="polite"></div></div></div>
   <div class="r3-stage" id="rat3d" role="img" aria-label="3D-модель крысы"><span class="r3-hint">↔ крутить</span></div>
 </div></div>
 <div class="wrap game-wrap" id="gameWrap" hidden>
@@ -524,6 +546,7 @@ footer .r:active{transform:scale(1.3) rotate(-10deg)}
     <div class="route-grid">
       <div class="map-wrap">
         <div class="map" id="map" aria-label="Карта маршрута">
+          <img class="map-prev" id="mapPrev" alt="" aria-hidden="true" hidden>
           <div class="tiles" id="tiles"></div>
           <svg class="vec" id="vec"></svg>
           <div class="pins" id="pins"></div>
@@ -554,6 +577,7 @@ footer .r:active{transform:scale(1.3) rotate(-10deg)}
 
   <section id="chron-sec" hidden>
     <div class="sec-head"><div><h2>Летопись пряток</h2><p id="chronSub"></p></div></div>
+    <div class="fame" id="fame"></div>
     <div class="chron" id="chron"></div>
   </section>
 
@@ -776,7 +800,7 @@ function latToEllYn(lat){const f=lat*Math.PI/180,s=EX*Math.sin(f);return .5-Math
 function ellYnToLat(yn){const t=Math.exp(-2*Math.PI*(.5-yn));let f=Math.PI/2-2*Math.atan(t);for(let i=0;i<6;i++){const s=EX*Math.sin(f);f=Math.PI/2-2*Math.atan(t*Math.pow((1-s)/(1+s),EX/2))}return f*180/Math.PI}
 let yaFail=0; /* без адреса сайта (файл с диска) Яндекс тайлы не отдаёт — тогда показываем карту Esri */
 const ESRI_MAP={max:()=>isDark()?16:18,url:(x,y,zz)=>isDark()?[ESRI+'Canvas/World_Dark_Gray_Base/MapServer/tile/'+zz+'/'+y+'/'+x,ESRI+'Canvas/World_Dark_Gray_Reference/MapServer/tile/'+zz+'/'+y+'/'+x]:[ESRI+'World_Street_Map/MapServer/tile/'+zz+'/'+y+'/'+x],attr:'Карта: Esri, HERE, OpenStreetMap'};
-const YA_MAP={ell:true,ya:true,max:()=>19,url:(x,y,zz)=>['https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x='+x+'&y='+y+'&z='+zz+'&scale=2&lang=ru_RU'+(isDark()?'&theme=dark':'')],attr:'© Яндекс Карты'};
+const YA_MAP={ell:true,ya:true,max:()=>19,url:(x,y,zz)=>['https://core-renderer-tiles.maps.yandex.net/tiles?l=map&x='+x+'&y='+y+'&z='+zz+'&scale='+(devicePixelRatio>1.3?2:1)+'&lang=ru_RU'+(isDark()?'&theme=dark':'')],attr:'© Яндекс Карты'};
 const LAYERS={
   ya:{get:()=>yaFail>=4?ESRI_MAP:YA_MAP},
   sat:{max:()=>18,url:(x,y,zz)=>[ESRI+'World_Imagery/MapServer/tile/'+zz+'/'+y+'/'+x,ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/'+zz+'/'+y+'/'+x],attr:'Снимки: Esri, Maxar, Earthstar Geographics'},
@@ -866,7 +890,11 @@ function drawPins(){
   if(active>=0&&P[active].w){const s=toS(P[active].w),hw=Math.min(120,pop.offsetWidth/2||100);pop.style.left=Math.max(hw+8,Math.min(vw-hw-8,s.x))+'px';pop.style.top=(s.y+(z<13.3?14:0))+'px'}
   if(rat.on){const s=toS(rat.w);ratEl.style.left=s.x+'px';ratEl.style.top=s.y+'px'}
 }
-function render(){size();drawTiles();drawVec();drawPins()}
+/* мгновенная подложка: маленькая картинка района, встроена в страницу; поверх неё проявляются плитки */
+const PRV=DATA.preview,prvEl=$('#mapPrev');if(PRV&&PRV.img){prvEl.src=PRV.img;prvEl.hidden=false}
+function drawPrev(){if(!PRV||!PRV.img)return;mapEl.classList.toggle('layer-scheme',layer==='scheme');mapEl.classList.toggle('dk',isDark());const a=toS({x:PRV.x0,y:PRV.y0}),b=toS({x:PRV.x1,y:PRV.y1});
+  prvEl.style.left=a.x+'px';prvEl.style.top=a.y+'px';prvEl.style.width=(b.x-a.x)+'px';prvEl.style.height=(b.y-a.y)+'px'}
+function render(){size();drawPrev();drawTiles();drawVec();drawPins()}
 function setLayer(l){layer=l;store.set('rat-layer2',l);document.querySelectorAll('#layers button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));render()}
 document.querySelectorAll('#layers button').forEach(b=>b.onclick=()=>setLayer(b.dataset.l));
 
@@ -978,6 +1006,14 @@ document.querySelectorAll('.place').forEach(el=>io2.observe(el));
     L.onclick=()=>{if(i>=0){$('#route').scrollIntoView({behavior:'smooth'});setTimeout(()=>select(i,{fly:true}),500)}}}
   /* летопись */
   if(rounds.length){$('#chron-sec').hidden=false;$('#chronSub').textContent=rounds.length+' '+plural(rounds.length,'раунд','раунда','раундов')+' пряток';
+    const st=G.stats;
+    if(st&&st.total){const medal=i=>['🥇','🥈','🥉'][i]||(i+1)+'.';
+      const list=(a,w)=>'<ol>'+a.map((x,i)=>'<li><span class="m">'+medal(i)+'</span>'+esc(x[0])+'<b>'+x[1]+' '+plural(x[1],w[0],w[1],w[2])+'</b></li>').join('')+'</ol>';
+      $('#fame').innerHTML='<div class="fc"><h4>🙈 Прятали</h4>'+list(st.hiders,['раз','раза','раз'])+'</div>'+
+        '<div class="fc"><h4>🔎 Находили</h4>'+list(st.finders,['раз','раза','раз'])+'</div>'+
+        '<div class="fc"><h4>🏆 Рекорды</h4><div class="rec">Всего раундов: <b>'+st.total+'</b>'+
+        (st.fastest?'<br>⚡ Быстрее всех нашёл(ла): <b>'+esc(st.fastest.who)+'</b> — за '+human(st.fastest.sec):'')+
+        (st.longest&&st.total>1?'<br>🕵️ Лучше всех спрятал(а): <b>'+esc(st.longest.who)+'</b> — искали '+human(st.longest.sec):'')+'</div></div>'}
     $('#chron').innerHTML=rounds.map(r=>{const i=pi(r.place),ph=i>=0&&P[i].photos[0];const took=r.found_at&&r.hidden_at?human(r.found_at-r.hidden_at):'';
       return '<div class="ch" data-i="'+i+'"><div class="ph">'+(ph?'<img loading="lazy" src="'+ph.src+'" alt="">':'🐀')+'</div><div><div class="r">Раунд '+r.round+(i>=0&&P[i].date?' · '+esc(P[i].date):'')+'</div>'+
         (r.caption?'<q>'+esc(r.caption)+'</q>':'<q>Крыса найдена!</q>')+'<small>🙈 '+esc(r.hidden_name)+' → 🎉 '+esc(r.finder)+(took?'<br>⏱ искали '+took:'')+'</small></div></div>'}).join('');
@@ -1053,22 +1089,63 @@ function cheese(){rain(['🧀','🧀','🧀','🐀','✨'],70,4200);toast('🧀 
 
 /* крыса пищит: случайная фраза; 5 нажатий подряд — сырный дождь */
 const SAY=['Пи-пи! Я тут! 👋','Щекотно! 🤭','Хвост не трогать — он для равновесия!','Сыр есть? А если найду? 🧀','Я на полевых испытаниях 🧪','Тсс… я прячусь. Уже нет.',
-  'Норильск, я твоя! ❄️','Инновация дня: бегать ещё быстрее','Мороз? У меня шуба 🧥','Ищите меня на карте 🗺','Пи! Это был тест-драйв 🚀','Я не толстая, я в пуховике'];
-const SAY_NIGHT=['Пи… я почти сплю 😴','Ночью прятаться проще всего 🌙','Кто не спит — тот ищет крысу'];
+  'Норильск, я твоя! ❄️','Инновация дня: бегать ещё быстрее','Мороз? У меня шуба 🧥','Ищите меня на карте 🗺','Пи! Это был тест-драйв 🚀','Я не толстая, я в пуховике',
+  'Я не опаздываю — я задерживаюсь по уважительной причине','У меня обед. С девяти до шести 🧀','Покрути меня в 3D, я фотогеничная','Сегодня я — пилотный проект',
+  'Мне бы отпуск на материке 🌴','Где мой капюшон? А, он на мне','Мой KPI — 100 % милоты','Пишу ТЗ на сыр. Пункт первый: побольше',
+  'Я не грызу провода. Я их тестирую','Кто трогал мой сыр?! 🧐','Хорошая новость: я нашлась. Плохая: ненадолго','Я тут главная по инновациям',
+  'Предлагаю внедрить сыр в каждый кабинет','Если что — я на совещании','Хвост — это не баг, это фича','Моё резюме: прятки, сыр, путешествия',
+  'Не крыса, а ценный кадр','Сыр — это не еда, это мотивация','Пи! Это значит «доброе утро» по-крысиному','Мне нужен ещё один сугроб',
+  'Ушки на макушке, сыр в кармашке','Обнимашки только по заявке','Я на удалёнке. Из-под стола','Опять ищете? Я польщена',
+  'Скоро спрячусь так, что сама себя не найду','Мой рабочий график: спрятаться — подождать — пискнуть','Где тут у вас кофемашина?',
+  'Пурга — моя стихия 🌨','Северное сияние видели? Это я фонариком 🌌','Можно мне тоже пропуск? 🪪','Сделала зарядку: два раза пискнула',
+  'В полярную ночь меня не видно. Удобно!','Каска мне велика, но я не жалуюсь ⛑','Меня тут не было','Сырная пауза! Пять минут',
+  'Я согласовала сама с собой. Одобрено ✅','Улыбаемся и машем 👋','Я бы сделала презентацию, но лапки','Ещё чуть-чуть — и я звезда отдела ⭐',
+  'Привет! Я из Департамента инноваций 🐀','Мой девиз: «Найди меня, если сможешь»','Спрячьте меня от понедельника','Пятница? Я готова к приключениям 🎒',
+  'Внедряю искусственный интеллект в поиск сыра 🤖','А вы меня в отчёт впишете?','Шубка чистая, усы на месте — к выезду готова','Мне можно на планёрку?',
+  'Я маленькая, но очень инновационная','Кто последний меня нашёл — тот и прячет','Погладь ещё — я разрешаю','Апчхи! Это пыль из архива',
+  'Хочу на Талнах на экскурсию','На улице минус сорок, а у меня плюс настроение','Я фотографируюсь только с хорошей стороны. Все стороны хорошие',
+  'Не ешь мой сыр, и я не съем твой','Пи-пи-пи! Перевод: «Вы прекрасны»','Протокол совещания: всё одобрено, сыр выдать','Покажи карту — я проложу маршрут',
+  'Меня ищут, а я тут — красота!','Смотрю на вас с уважением 🫡','У меня всё под контролем. Почти','Срочно: требуется сыр, 1 шт.',
+  'Я не пряталась, я экономила внимание','Хвостом чувствую — скоро в путь','Мне тут столько людей нравится!','Давайте дружить отделами 🤝',
+  'У меня лапки, но я стараюсь','Сыр в холодильнике — мой, подписано','Я профессионал прятанья 🏅','Улыбнись, ты в кадре 📸',
+  'Сегодня на мне — капюшон «деловой»','Можно я посижу на клавиатуре? Минуточку','Ну что, сыграем в прятки?','Когда-нибудь я спрячусь в серверной',
+  'Я крыса года! Ну, этого квартала','Ещё раз нажмёшь — я покраснею','Ура, меня заметили!','А я знаю, где ваш степлер',
+  'Северная крыса — закалённая крыса','Пи! И точка','Иду на рекорд по пряткам','Тут тепло, светло и сыром пахнет',
+  'Вы мой любимый искатель','Хорошо, что я не мышь — меня видно лучше','Сыра много не бывает','Я не на диете, я на выезде',
+  'Шшш, я на тихом режиме 🔕','Включите мне музыку, я покиваю 🎵','Где праздник — там и я 🎉','Не забудьте сфотографировать находку!'];
+const SAY_A=['Прячусь','Сижу','Отдыхаю','Медитирую','Пью какао','Грызу сыр','Провожу совещание','Пишу ТЗ','Тестирую инновацию','Жду пятницу',
+  'Сплю','Дежурю','Делаю презентацию','Согласовываю бюджет на сыр','Наблюдаю за вами','Считаю сыр','Греюсь','Делаю зарядку','Слушаю подкаст',
+  'Строю маршрут','Изучаю карту','Внедряю ИИ','Пилотирую проект','Жду согласования','Пеку пирожки','Читаю регламент','Тренирую усы',
+  'Учу китайский','Рисую схему','Играю в шахматы','Отвечаю на почту','Пересчитываю хвосты','Готовлю отчёт','Ловлю вайфай','Смотрю сериал',
+  'Планирую отпуск','Ищу носки','Вяжу шарф','Проверяю каски','Жду автобус'];
+const SAY_B=['за принтером','в переговорке','под столом у начальника','в шкафу с документами','в коробке из-под бумаги','на Талнахе','в Кайеркане',
+  'в столовой','в лифте','за кулером','в папке «Архив»','в сугробе у входа','на подоконнике','в чьём-то рюкзаке','в Excel на третьем листе',
+  'в каске','в шахте','на фабрике','на 47-м слайде презентации','в протоколе совещания','под ёлкой','в автобусе до Талнаха','у кофемашины',
+  'во «Входящих»','в календаре между совещаниями','в серверной','на материке','в ящике стола','за монитором','в цветочном горшке',
+  'на книжной полке','в коробке с подарками','под пледом','в капюшоне куртки','у батареи','в кармане пуховика','на парковке','в бассейне','на крыше','в музее'];
+const SAY_C=['Не выдавай меня!','Ищите до пятницы 😉','Пи!','Тёпленько 🔥','Сыр приносите с собой 🧀','Это секретно 🤫','Отчёт будет к понедельнику',
+  'Шучу. Или нет?','Холодно, но я держусь ❄️','Подсказка: уши торчат','Вход по пропускам 🪪','Вернусь через пять минут','Кто найдёт — тому сыр',
+  'Включите геолокацию 📍','Хвост меня уже выдал?','Всё по регламенту','Согласовано ✅','KPI выполнен','Только никому!','Мне тут нравится',
+  'Перезвоню после обеда','Буду к планёрке','Не мешать — творю','Обожаю свою работу','Фото на память? 📸','Спасибо, что заглянули',
+  'Скучаю по вам','Позовите, когда будет торт 🎂','Ни шагу назад!','Хорошего дня! ☀️'];
+const SAY_NIGHT=['Пи… я почти сплю 😴','Ночью прятаться проще всего 🌙','Кто не спит — тот ищет крысу','Тсс, все спят. Кроме нас с тобой',
+  'Ночная смена крысы-разведчицы 🔦','Звёзды считаю. Сбилась на сыре','Сплю с открытым ухом','Ночью сыр вкуснее, доказано'];
+function ratPhrase(){if(Math.random()<.45)return SAY[Math.floor(Math.random()*SAY.length)];
+  const r=a=>a[Math.floor(Math.random()*a.length)];return r(SAY_A)+' '+r(SAY_B)+'. '+r(SAY_C)}
 let taps=0,tapT=0,lastSay='';
 function squeak(){taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,5000);
   try{window.Telegram.WebApp.HapticFeedback.impactOccurred('light')}catch(e){}
   if(taps>=5){taps=0;cheese();return ['Ловите сыр! 🧀',true]}
   if(taps===4)return ['Ещё разок — и будет сюрприз 🧀',false];
-  const pool=SAY.concat(DARK?SAY_NIGHT:[],TH.say?[TH.say,TH.say]:[]).filter(t=>t!==lastSay);
-  lastSay=pool[Math.floor(Math.random()*pool.length)];return [lastSay,false]}
+  let t='';for(let k=0;k<5&&(!t||t===lastSay);k++){const x=Math.random();t=(DARK&&x<.15)?SAY_NIGHT[Math.floor(Math.random()*SAY_NIGHT.length)]:(TH.say&&x>.92)?TH.say:ratPhrase()}
+  lastSay=t;return [t,false]}
 /* крыса на обложке: останавливается, подпрыгивает и говорит фразу в облачке */
 (function(){const hr=$('#heroRat'),trail=$('#trail');let bub=null,bubT=0;
   function tap(){const msg=squeak()[0];hr.classList.remove('wait');void hr.offsetWidth;hr.classList.add('wait');
     if(bub)bub.remove();bub=document.createElement('div');bub.className='squeak';bub.textContent=msg;trail.appendChild(bub);
     const r=hr.getBoundingClientRect(),tr=trail.getBoundingClientRect(),bw=bub.offsetWidth,c=r.left+r.width/2-tr.left;
     bub.style.left=Math.max(bw/2+8,Math.min(tr.width-bw/2-8,c))+'px';   /* облачко не уезжает за край экрана */
-    clearTimeout(bubT);bubT=setTimeout(()=>{hr.classList.remove('wait');const b=bub;bub=null;if(b){b.classList.add('out');setTimeout(()=>b.remove(),300)}},1900)}
+    clearTimeout(bubT);bubT=setTimeout(()=>{hr.classList.remove('wait');const b=bub;bub=null;if(b){b.classList.add('out');setTimeout(()=>b.remove(),300)}},2800)}
   hr.addEventListener('click',tap);
   hr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
   /* крыса в подвале тоже пищит */
@@ -1083,25 +1160,106 @@ let kb='';addEventListener('keydown',e=>{if(!e.key||e.key.length!==1||e.ctrlKey|
   $('#greet').textContent=g+', искатели крысы!'+(night?((m===6||m===7)?' Солнце, правда, не в курсе.':' Крыса тоже не спит.'):'')})();
 
 /* «Крыса дня»: факт или цитата на каждый день; нажмите — следующий */
-(function(){const F=[
-  [0,'Крысы смеются, когда их щекочут, — только на ультразвуке, человеку не слышно.'],
-  [1,'«Я не потерялась — я провожу полевые испытания»'],
-  [0,'Зубы у крыс растут всю жизнь, поэтому им всё время нужно что-нибудь грызть.'],
-  [1,'«Мороз минус сорок? Значит, шуба работает»'],
-  [0,'Хвост помогает крысе держать равновесие и сбрасывать лишнее тепло.'],
-  [1,'«Инновация — это когда сыр сам находит крысу»'],
-  [0,'Крысы — компанейские звери: в одиночку им скучно.'],
-  [1,'«Хорошо спрятанная крыса — та, которую ищут всем отделом»'],
-  [0,'Крысы хорошо запоминают дорогу и быстро учат лабиринты.'],
-  [1,'«Пилотный проект „Найди крысу“ успешно масштабируется»'],
-  [0,'Усы для крысы — как сенсоры: ими она ощупывает дорогу в темноте.'],
-  [1,'«Сыр — это не еда. Это мотивация»'],
-  [0,'Крысы неплохо плавают.'],
-  [1,'«Лучший маршрут — тот, где угощают»'],
-  [0,'По восточному календарю год Крысы открывает двенадцатилетний цикл.'],
-  [1,'«Полярная ночь — идеальное время для пряток»']];
+(function(){const FACTS=[
+  'Крысы смеются, когда их щекочут, — только на ультразвуке, человеку не слышно.',
+  'Зубы у крыс растут всю жизнь, поэтому им всё время нужно что-нибудь грызть.',
+  'Передние зубы крысы оранжево-жёлтые: в их эмали есть железо, оно делает её прочнее.',
+  'Резцы крысы самозатачиваются: спереди эмаль твёрже, сзади мягче, и край стачивается как стамеска.',
+  'У крысы всего 16 зубов: 4 резца и 12 коренных. Клыков нет совсем.',
+  'Крысы не умеют срыгивать — поэтому так осторожно пробуют новую еду.',
+  'Новую еду крыса сначала пробует по чуть-чуть и ждёт: учёные называют это неофобией.',
+  'Крыса узнаёт, что съел сородич, по запаху его дыхания — и смелее ест то же самое.',
+  'Хвост помогает крысе держать равновесие и сбрасывать лишнее тепло.',
+  'Крысу нельзя поднимать за кончик хвоста: кожа на нём может соскользнуть, как чехол.',
+  'Крысы хорошо плавают и могут подолгу держаться на воде.',
+  'Домашние крысы происходят от серой крысы — пасюка.',
+  'Серую крысу называют «норвежской», хотя родом она, по всей видимости, из Северного Китая и Монголии.',
+  'Чёрная крыса лазает лучше серой, а серая лучше плавает и роет.',
+  'У серой крысы хвост чуть короче тела, у чёрной — длиннее.',
+  'Длина тела серой крысы — около 18–25 см, и это без хвоста.',
+  'Крысы живут в среднем 2–3 года.',
+  'Беременность у крысы длится около трёх недель.',
+  'Крысята рождаются слепыми и голыми, а глаза открывают примерно через две недели.',
+  'Новорождённый крысёнок весит около 5–6 граммов.',
+  'В одном помёте обычно бывает от 6 до 12 крысят.',
+  'Самки в одной стае иногда выкармливают крысят вместе — общим «детским садом».',
+  'Стая крыс по-английски называется mischief — «озорство».',
+  'Окрас «капюшон» (hooded) — как у нашей крысы: тёмная голова, плечи и полоска вдоль спины.',
+  'Крысы «дамбо» — порода с круглыми ушами, посаженными низко по бокам головы.',
+  'У крыс породы рекс шерсть кудрявая, и даже усы волнистые.',
+  'Бывают крысы-сфинксы — совсем без шерсти.',
+  'Красноглазые крысы-альбиносы видят хуже остальных и покачивают головой, чтобы оценить расстояние.',
+  'Крысы видят ультрафиолет, а красный свет почти не различают — поэтому учёные наблюдают за ними при красной лампе.',
+  'Цвета крыса различает хуже нас: в её глазу два типа колбочек, а не три.',
+  'Глаза у крысы по бокам головы: обзор широкий, но вблизи под носом она видит плохо.',
+  'Усами крыса ощупывает дорогу: шевелит ими примерно 5–12 раз в секунду.',
+  'Крысы слышат ультразвук — до 70–80 кГц, человек — максимум до 20 кГц.',
+  'Радостный писк крыс звучит около 50 кГц, тревожный — около 22 кГц.',
+  'У крысы больше тысячи генов обонятельных рецепторов — нюх у неё отличный.',
+  'Гамбийские хомяковые крысы ищут мины и помогают находить туберкулёз по запаху.',
+  'Крыса-сапёр Магава нашла больше сотни мин и неразорвавшихся снарядов и получила золотую медаль за храбрость.',
+  'Красные «слёзы» у крысы — не кровь, а пигмент порфирин: так бывает при стрессе или простуде.',
+  'Крысы освобождают сородича из ловушки, даже если рядом лежит шоколадка.',
+  'Крысы помогают тем, кто раньше помогал им, — взаимность у них в почёте.',
+  'Во сне крысы «прокручивают» маршрут лабиринта, который проходили днём.',
+  'Крысы хорошо запоминают дорогу и быстро учат лабиринты.',
+  'Довольная крыса скрежещет зубами, а глаза у неё мелко подрагивают — это называют «боггинг».',
+  'Учёные научили крыс играть в прятки с людьми: крысы пищали от радости и прятались лучше в тёмных укрытиях.',
+  'Крыс научили водить крошечные машинки за угощение — и им, похоже, это нравилось.',
+  'Крысы отличают японскую речь от голландской по ритму.',
+  'Крысы качают головой в такт музыке, лучше всего — при темпе 120–140 ударов в минуту.',
+  'Крысы понимают, когда не уверены в ответе, и отказываются от трудной задачи.',
+  'Крысы ведут себя так, будто сожалеют об упущенном угощении.',
+  'Крысы учатся, просто наблюдая за другими крысами.',
+  'Боль у крыс определяют по «шкале гримас»: по ушам, глазам, усам и щекам.',
+  'Крысы предпочитают ходить вдоль стен, а не через открытое место.',
+  'Крысы ходят одними и теми же тропами и оставляют на них пахучие метки.',
+  'Крысы умываются по нескольку раз в день — лапками, как кошки.',
+  'Крысы любят спать кучей, прижавшись друг к другу.',
+  'Гнездо крысы строят из бумаги, ткани и всего мягкого, что найдут.',
+  'Крысы — сумеречные и ночные звери: самое активное время — вечер и ночь.',
+  'Сердце крысы бьётся 250–450 раз в минуту.',
+  'Взрослая серая крыса весит обычно 250–500 граммов, самцы крупнее самок.',
+  'Крыса может протиснуться в щель шириной примерно с большой палец.',
+  'Крысы живут на всех континентах, кроме Антарктиды.',
+  'Год Крысы открывает двенадцатилетний цикл восточного календаря. Ближайший — 2032-й.',
+  'В Индии есть храм Карни Мата, где живут тысячи крыс и их считают священными.',
+  'Лабораторная крыса линии Вистар выведена в 1906 году и стала одной из самых известных в науке.',
+  'Средневековую чуму переносили прежде всего блохи, а не сами крысы.',
+  '«Крысиный король» — редкое явление, когда хвосты нескольких крыс спутываются в узел.',
+  'Голый землекоп — не крыса, хотя по-английски его зовут mole-rat.',
+  'Ондатру называют мускусной крысой, но по родству она ближе к полёвкам.',
+  'Крысы могут прогрызть мягкие металлы вроде свинца и алюминия.',
+  'Крыса потеет только через подушечки лап.',
+  'Крысы быстро учат свою кличку и прибегают на зов.',
+  'Крыс можно научить давать «пять», крутиться и приносить мелкие предметы.',
+  'В одиночку крысам скучно: им нужна компания сородичей.',
+  'Крыса Лариска — верная спутница старухи Шапокляк.',
+  'Крыса Шушера служила Карабасу-Барабасу в «Золотом ключике».',
+  'Учитель черепашек-ниндзя Сплинтер — крыса.',
+  'Короста из «Гарри Поттера» тоже была крысой. Ну, почти.',
+  'Мультфильм «Рататуй» — история крысы, которая мечтала стать поваром.',
+  'Крысы прячут запасы еды и помнят, где оставили.',
+  'Чтобы оценить проём, крыса сначала суёт туда усы: прошли усы — пройдёт и она.',
+  'Крысы — грызуны из семейства мышиных, ближайшие родственники мышей.',
+  'Крыса может прыгнуть почти на метр в высоту.',
+  'Хвост крысы покрыт мелкими чешуйками и редкими волосками.',
+  'Детёныши крыс пищат ультразвуком, когда им холодно, — и мама приходит их согреть.',
+  'Крысы различают сородичей по запаху и помнят знакомых.'];
+const QUOTES=['«Я не потерялась — я провожу полевые испытания»','«Мороз минус сорок? Значит, шуба работает»','«Инновация — это когда сыр сам находит крысу»',
+  '«Хорошо спрятанная крыса — та, которую ищут всем отделом»','«Пилотный проект „Найди крысу“ успешно масштабируется»','«Сыр — это не еда. Это мотивация»',
+  '«Лучший маршрут — тот, где угощают»','«Полярная ночь — идеальное время для пряток»','«Не бывает плохой погоды — бывает тонкая шуба»',
+  '«Кто рано встаёт — тому сыр достаётся»','«Семь раз отмерь, один раз отгрызи»','«Любой отчёт становится лучше, если в нём есть сыр»',
+  '«Чем дальше в тундру, тем интереснее прятаться»','«Тише едешь — дальше спрячешься»','«Без труда не вытащишь и сыр из холодильника»',
+  '«Моя суперсила — быть там, где меня не ищут»','«Пятница — лучший день для смены укрытия»','«Хвост пистолетом, усы — радаром»',
+  '«Сначала спрячься, потом удивляйся»','«Северное сияние — это просто подсветка для крыс»','«Если меня нашли — значит, пора в новое путешествие»',
+  '«Каждая находка — маленький праздник»','«Не важно, где я. Важно, кто меня ищет»','«Инновации начинаются с любопытного носа»',
+  '«Минус сорок — не повод сидеть дома»','«Улыбайтесь: вас ищет крыса»','«Шуба — лучший пуховик»','«Сыр не спрашивает, сколько сейчас времени»',
+  '«Хорошая команда найдёт даже меня»','«Прятки — это тимбилдинг с сыром»'];
+  /* факты и цитаты чередуются: два факта, одна цитата */
+  const F=[];let fi=0,qi=0;while(fi<FACTS.length||qi<QUOTES.length){for(let k=0;k<2&&fi<FACTS.length;k++)F.push([0,FACTS[fi++]]);if(qi<QUOTES.length)F.push([1,QUOTES[qi++]])}
   let i=Math.floor(Date.UTC(NOW.getFullYear(),NOW.getMonth(),NOW.getDate())/864e5)%F.length,first=true;
-  function show(){const f=F[i],t=$('#rdT');$('#rdLabel').textContent='Крыса дня · '+(f[0]?'цитата':'факт');$('#rdText').textContent=f[1];
+  function show(){const f=F[i],t=$('#rdT');$('#rdLabel').textContent='Крыса дня · '+(f[0]?'цитата':'факт')+' · '+(i+1)+' из '+F.length;$('#rdText').textContent=f[1];
     t.classList.remove('flip');if(!first){void t.offsetWidth;t.classList.add('flip')}first=false}
   show();$('#ratday').onclick=()=>{i=(i+1)%F.length;show()};
 })();
@@ -1109,7 +1267,7 @@ let kb='';addEventListener('keydown',e=>{if(!e.key||e.key.length!==1||e.ctrlKey|
 /* полоска прогресса прокрутки: по ней бежит крыса */
 (function(){const bar=$('#progBar'),rt=$('#progRat'),pr=$('#progress');let q=0;
   function upd(){q=0;const H=document.documentElement.scrollHeight-innerHeight,p=H>0?Math.min(1,Math.max(0,scrollY/H)):0;
-    bar.style.transform='scaleX('+p+')';pr.classList.toggle('on',p>.01);rt.style.transform='translateX('+(p*(document.documentElement.clientWidth-20))+'px) scaleX(-1)'}
+    bar.style.transform='scaleX('+p+')';pr.classList.toggle('on',p>.01);rt.style.transform='translate3d('+(p*(document.documentElement.clientWidth-20))+'px,0,0) scaleX(-1)'}
   addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd()})();
 
 /* ушли на другую вкладку — крыса скучает */
@@ -1117,63 +1275,181 @@ document.addEventListener('visibilitychange',()=>{document.title=document.hidden
 try{console.log('%c🐀 Пи! Нашли консоль — найдёте и крысу. Подсказка: наберите «сыр».','font:600 14px sans-serif')}catch(e){}
 
 
-/* ---------- 3D-крыса: three.js грузится, только когда блок виден ---------- */
+/* ---------- 3D-крыса и мини-игра «Найди крысу» (three.js грузится, только когда блок виден) ---------- */
 (function(){
  const box=document.getElementById('rat3d'); if(!box)return;
+ const btn=document.getElementById('r3hide'), msg=document.getElementById('r3msg');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; let started=false;
  const io3=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!started){started=true;io3.disconnect();load()}},{rootMargin:'250px'}); io3.observe(box);
- function fail(){box.innerHTML='<div class="r3-fail">🐀</div>'}
- function load(){if(window.THREE)return build();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=()=>{try{build()}catch(e){fail()}};s.onerror=fail;document.head.appendChild(s)}
+ function fail(){box.innerHTML='<div class="r3-fail">🐀</div>';if(btn)btn.hidden=true}
+ function load(){if(window.THREE)return go();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=go;s.onerror=fail;document.head.appendChild(s)}
+ function go(){try{build()}catch(e){console.warn('3D-крыса:',e);fail()}}
+
  function build(){
-  const T3=window.THREE,W=()=>box.clientWidth,H=()=>box.clientHeight;
-  const R=new T3.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(W(),H());R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.outputEncoding=T3.sRGBEncoding;
+  const T=window.THREE,W=()=>box.clientWidth,H=()=>box.clientHeight;
+  const R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(W(),H());
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
   box.prepend(R.domElement);
-  const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(34,W()/H(),.1,100);const fitCam=()=>{const k=W()/H()<1.6?1.35:1;cam.position.set(3.5*k,2.15*k,3.9*k);cam.lookAt(0,.8,-.05)};fitCam();
-  scene.add(new T3.HemisphereLight(0xffffff,0x8a94a8,.75));
-  const sun=new T3.DirectionalLight(0xffffff,1.05);sun.position.set(3,6,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=sun.shadow.camera.bottom=-4;sun.shadow.camera.right=sun.shadow.camera.top=4;scene.add(sun);
-  const rim=new T3.DirectionalLight(0xffc8de,.55);rim.position.set(-4,3,-3);scene.add(rim);
-  /* материалы: белая шубка, чёрный «капюшон», розовые нос, уши, лапки, хвост */
-  const fur=new T3.MeshStandardMaterial({color:0xf6f3ee,roughness:.9}),hood=new T3.MeshStandardMaterial({color:0x101013,roughness:.7}),
-        pink=new T3.MeshStandardMaterial({color:0xf0a3b5,roughness:.55}),eyeM=new T3.MeshStandardMaterial({color:0x07070b,roughness:.1,metalness:.2}),glintM=new T3.MeshBasicMaterial({color:0xffffff});
-  const sph=(r,m,sx,sy,sz)=>{const g=new T3.Mesh(new T3.SphereGeometry(r,40,28),m);g.scale.set(sx||1,sy||1,sz||1);g.castShadow=true;return g};
-  const rat=new T3.Group();scene.add(rat);
-  const body=sph(1,fur,.95,.78,1.45);body.position.set(0,.86,-.1);rat.add(body);
-  const shoulders=sph(1,hood,.9,.75,.72);shoulders.position.set(0,.99,.55);rat.add(shoulders);
-  const stripe=sph(1,hood,.2,.12,1.12);stripe.position.set(0,1.56,-.38);rat.add(stripe);
-  const head=new T3.Group();head.position.set(0,1.2,1.05);rat.add(head);
-  head.add(sph(1,hood,.58,.52,.7));
-  const snout=sph(1,hood,.36,.32,.52);snout.position.set(0,-.08,.55);head.add(snout);
-  const nose=sph(.11,pink);nose.position.set(0,-.06,1.03);head.add(nose);
-  const ears=[-1,1].map(s=>{const e=new T3.Group();const o=sph(1,hood,.3,.34,.07),i=sph(1,pink,.22,.26,.05);i.position.z=.035;e.add(o,i);e.position.set(.38*s,.45,-.05);e.rotation.set(-.2,.35*s,.25*s);head.add(e);return e});
-  const eyes=[-1,1].map(s=>{const e=sph(.1,eyeM);e.position.set(.33*s,.12,.42);head.add(e);const g=new T3.Mesh(new T3.SphereGeometry(.03,10,8),glintM);g.position.set(.37*s,.17,.5);head.add(g);return e});
-  const wm=new T3.LineBasicMaterial({color:0xcfcfcf});[-1,1].forEach(s=>[0,1,2].forEach(k=>{head.add(new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(.17*s,-.1+k*.05,.95),new T3.Vector3(.78*s,-.13+k*.12,.86-k*.08)]),wm))}));
-  [[-.45,.18,.9],[.45,.18,.9],[-.55,.18,-.78],[.55,.18,-.78]].forEach(p=>{const l=sph(.16,pink,1,.55,1.35);l.position.set(p[0],p[1],p[2]);rat.add(l)});
-  const N=28,tail=[];for(let i=0;i<N;i++){const t=sph(.12*(1-i/N)+.025,pink);rat.add(t);tail.push(t)}
-  const placeTail=t=>{for(let i=0;i<N;i++){const u=i/(N-1);tail[i].position.set(Math.sin(t*2+u*4)*.38*u,.55-u*.4+Math.sin(u*3.1)*.25,-1.45-u*2.1)}};
-  const ground=new T3.Mesh(new T3.CircleGeometry(2.8,48),new T3.ShadowMaterial({opacity:.22}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-  /* управление: тянем — крутим, нажали — прыжок и писк */
-  let rotY=-.55,vel=0,drag=null,jump=0;const el=R.domElement;
-  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,m:0}});
-  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.m+=Math.abs(dx);rotY+=dx*.012;vel=dx*.012});
-  addEventListener('pointerup',()=>{if(drag&&drag.m<6&&jump<=0){jump=1;squeak()}drag=null});
-  const PH=['Пи-пи! 🧀','Я тут главная!','Покрути ещё!','Сыр есть?','Не щекочи!','Где мой капюшон?','Я спряталась? Нет!'];
-  function squeak(){const b=document.createElement('div');b.className='r3-bubble';b.textContent=PH[Math.floor(Math.random()*PH.length)];box.appendChild(b);setTimeout(()=>b.remove(),1700);try{window.Telegram.WebApp.HapticFeedback.impactOccurred('light')}catch(_){}}
-  addEventListener('resize',()=>{R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix();fitCam()});
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,W()/H(),.1,100);
+  /* свет: мягкое небо, тёплый ключевой, розовый контровой */
+  scene.add(new T.HemisphereLight(0xffffff,0x7d8596,.65));
+  const key=new T.DirectionalLight(0xfff3e6,1.25);key.position.set(3,6,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+  Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5});key.shadow.radius=5;scene.add(key);
+  const rim=new T.DirectionalLight(0xffc6dc,.7);rim.position.set(-4,3,-4);scene.add(rim);
+  const fill=new T.DirectionalLight(0xbfd4ff,.35);fill.position.set(-3,1.5,4);scene.add(fill);
+
+  /* фактура меха: штрихи на холсте → рельеф */
+  function canvasTex(draw,rep){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');draw(x);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep||1,rep||1);return t}
+  const furBump=canvasTex(x=>{x.fillStyle='#808080';x.fillRect(0,0,256,256);for(let i=0;i<14000;i++){const px=Math.random()*256,py=Math.random()*256,l=3+Math.random()*7,a=(Math.random()-.5)*.6;
+    x.strokeStyle=Math.random()<.5?'rgba(255,255,255,.14)':'rgba(0,0,0,.14)';x.lineWidth=1;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.sin(a)*l,py+Math.cos(a)*l);x.stroke()}},3);
+  const ringTex=canvasTex(x=>{x.fillStyle='#f2b1bf';x.fillRect(0,0,256,256);x.fillStyle='rgba(150,80,95,.25)';for(let i=0;i<256;i+=10)x.fillRect(0,i,256,2)},1);ringTex.repeat.set(1,6);ringTex.encoding=T.sRGBEncoding;
+
+  const DARK=new T.Color(0x141417).convertSRGBToLinear(),WHITE=new T.Color(0xf3efe7).convertSRGBToLinear(),BELLY=new T.Color(0xfaf7f1).convertSRGBToLinear();
+  const C=h=>new T.Color(h).convertSRGBToLinear();
+  const pinkM=new T.MeshStandardMaterial({color:C(0xf0a3b4),roughness:.55});
+  /* сфера с деформацией вершин и раскраской «капюшонной» крысы */
+  function shaped(seg,fn,colorFn){const g=new T.SphereGeometry(1,seg,Math.round(seg*.75));const p=g.attributes.position,cols=[],v=new T.Vector3();
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const o=v.clone();fn(v);p.setXYZ(i,v.x,v.y,v.z);const c=colorFn?colorFn(o,v):WHITE;cols.push(c.r,c.g,c.b)}
+    g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.computeVertexNormals();return g}
+  const furM=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,bumpMap:furBump,bumpScale:.02});
+
+  const rat=new T.Group();scene.add(rat);
+  /* тело: грушевидное, зад шире, живот плоский; узор — тёмные плечи и полоса по спине */
+  const bodyG=shaped(72,v=>{v.z*=1.5;const rear=Math.max(0,-v.z/1.5);v.x*=1+.2*rear;v.y*=1+.08*rear;if(v.y<0)v.y*=.7;v.x*=.9;v.y*=.76},
+    o=>{const stripe=Math.abs(o.x)<.2&&o.y>.55; const hood=o.z>.38&&o.y>-.45; return (hood||stripe)?DARK:(o.y<-.5?BELLY:WHITE)});
+  const body=new T.Mesh(bodyG,furM);body.position.set(0,.78,0);body.castShadow=true;rat.add(body);
+  /* голова: заострённая морда */
+  const head=new T.Group();head.position.set(0,.98,1.5);head.scale.setScalar(.88);rat.add(head);
+  const headG=shaped(64,v=>{const f=Math.max(0,v.z);const s=1-.48*Math.pow(f,1.25);v.x*=.62*s;v.y*=.56*s*(v.y<0?.85:1);v.z*=.95;v.z+=f*.32},()=>DARK);
+  const surf=(d,k)=>{d=d.clone().normalize();const hp=headG.attributes.position,q=new T.Vector3();let best=null,bd=-9;for(let i=0;i<hp.count;i++){q.fromBufferAttribute(hp,i);const l=q.length();if(!l)continue;const c=q.dot(d)/l;if(c>bd){bd=c;best=q.clone()}}return best.multiplyScalar(k||1)};
+  const skull=new T.Mesh(headG,furM);skull.castShadow=true;head.add(skull);head.rotation.x=.12;
+  const nose=new T.Mesh(new T.SphereGeometry(.075,20,14),pinkM);nose.position.set(0,-.06,1.27);nose.scale.set(1.2,.9,1);head.add(nose);
+  /* глаза-бусинки с бликом */
+  const eyeM=new T.MeshPhysicalMaterial({color:0x050508,roughness:.05,clearcoat:1,clearcoatRoughness:.05});
+  const eyes=[-1,1].map(s=>{const e=new T.Mesh(new T.SphereGeometry(.12,24,16),eyeM);e.position.copy(surf(new T.Vector3(.62*s,.42,.62),.93));e.scale.set(1,1,.8);head.add(e);
+    const g=new T.Mesh(new T.SphereGeometry(.022,10,8),new T.MeshBasicMaterial({color:0xffffff}));g.position.set(.035*s,.06,.11);e.add(g);return e});
+  /* уши-лопушки: тонкие чашечки, снаружи серо-розовые, внутри розовые */
+  const earOut=new T.MeshStandardMaterial({color:C(0xc98593),roughness:.7,side:T.DoubleSide}),earIn=new T.MeshStandardMaterial({color:C(0xee93a8),roughness:.6,side:T.DoubleSide});
+  const ears=[-1,1].map(s=>{const pivot=new T.Group();const cap=new T.SphereGeometry(.5,28,16,0,Math.PI*2,0,Math.PI*.42);
+    const o=new T.Mesh(cap,earOut),i=new T.Mesh(cap,earIn);i.scale.set(.84,.84,.84);i.position.z=.012;
+    [o,i].forEach(x=>{x.scale.y*=.34;x.rotation.x=-Math.PI/2;x.castShadow=true;pivot.add(x)});
+    pivot.position.copy(surf(new T.Vector3(.55*s,.8,-.15),.9));pivot.rotation.set(-.1,.55*s,.35*s);head.add(pivot);return pivot});
+  /* усы: тонкие изогнутые трубочки */
+  const whM=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75});
+  [-1,1].forEach(s=>{for(let k=0;k<6;k++){const a=new T.Vector3(.07*s,-.06+(k%3)*.03,1.17),b=new T.Vector3((.45+k*.03)*s,-.02+(k%3)*.06+(k>2?.04:-.04),1.12-k*.04),c=new T.Vector3((.85+k*.05)*s,-.14+(k%3)*.1,.95-k*.07);
+    head.add(new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a,b,c),12,.0045,4),whM))}});
+  /* лапки с пальчиками */
+  [[-.42,.1,.95],[.42,.1,.95],[-.55,.1,-.85],[.55,.1,-.85]].forEach(p=>{const g=new T.Group();const pad=new T.Mesh(new T.SphereGeometry(.14,16,12),pinkM);pad.scale.set(1,.45,1.3);g.add(pad);
+    for(let k=0;k<4;k++){const t=new T.Mesh(new T.SphereGeometry(.04,10,8),pinkM);t.position.set(-.08+k*.055,-.01,.17);g.add(t)}g.position.set(p[0],p[1],p[2]);g.children.forEach(c=>c.castShadow=true);rat.add(g)});
+  /* хвост: сужается к кончику, в колечках */
+  const tailG=new T.Group();tailG.position.set(0,.55,-1.42);rat.add(tailG);
+  const curve=new T.CatmullRomCurve3([new T.Vector3(0,0,0),new T.Vector3(.15,-.25,-.6),new T.Vector3(-.2,-.42,-1.3),new T.Vector3(.25,-.48,-2),new T.Vector3(.55,-.4,-2.5)]);
+  const TS=80,RS=10,tg=new T.TubeGeometry(curve,TS,1,RS,false),tp=tg.attributes.position,cv=new T.Vector3();
+  for(let i=0;i<tp.count;i++){const ring=Math.floor(i/(RS+1)),u=ring/TS,c=curve.getPointAt(u),r=.11*(1-u)+.018;cv.fromBufferAttribute(tp,i).sub(c).multiplyScalar(r).add(c);tp.setXYZ(i,cv.x,cv.y,cv.z)}
+  tg.computeVertexNormals();const tail=new T.Mesh(tg,new T.MeshStandardMaterial({map:ringTex,roughness:.5}));tail.castShadow=true;tailG.add(tail);
+
+  const ground=new T.Mesh(new T.CircleGeometry(9,64),new T.ShadowMaterial({opacity:.2}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+  /* ---------- предметы для пряток ---------- */
+  const M=(c,r)=>new T.MeshStandardMaterial({color:C(c),roughness:r==null?.6:r});
+  const P={
+   box:{n:'за коробкой',f(){const g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(1.5,1.2,1.3),M(0xc99a5f,.85));b.position.y=.6;g.add(b);const t=new T.Mesh(new T.BoxGeometry(.25,1.22,1.32),M(0xe8d6b0,.6));t.position.y=.6;g.add(t);return g}},
+   helmet:{n:'под каской',f(){const g=new T.Group();const c=new T.Mesh(new T.SphereGeometry(.85,32,20,0,Math.PI*2,0,Math.PI/2),M(0xffc400,.35));c.position.y=.05;c.scale.y=.95;g.add(c);
+     const br=new T.Mesh(new T.CylinderGeometry(1.08,1.08,.07,40),M(0xffc400,.35));br.position.y=.05;g.add(br);const r=new T.Mesh(new T.BoxGeometry(.12,.1,1.7),M(0xffd84d,.35));r.position.y=.86;r.scale.x=1;g.add(r);return g}},
+   mug:{n:'за кружкой',f(){const g=new T.Group();const m=new T.Mesh(new T.CylinderGeometry(.6,.55,1.4,36),M(0xf3f3f3,.3));m.position.y=.7;g.add(m);
+     const band=new T.Mesh(new T.CylinderGeometry(.605,.6,.3,36),M(0xff5470,.4));band.position.y=.9;g.add(band);const h=new T.Mesh(new T.TorusGeometry(.33,.08,12,24),M(0xf3f3f3,.3));h.position.set(.65,.72,0);g.add(h);return g}},
+   pillow:{n:'под подушкой',f(){const g=new T.Group();const p=new T.Mesh(new T.SphereGeometry(1,36,24),M(0x9fb6ff,.9));p.scale.set(1.15,.5,.95);p.position.y=.45;g.add(p);return g}},
+   cheese:{n:'за сыром',f(){const g=new T.Group();const s=new T.Shape();s.moveTo(-.9,0);s.lineTo(.9,0);s.lineTo(-.9,1.1);s.lineTo(-.9,0);
+     const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:1.1,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2}),M(0xffc93c,.5));m.position.z=-.55;g.add(m);
+     for(let k=0;k<5;k++){const h=new T.Mesh(new T.CircleGeometry(.07+Math.random()*.06,16),M(0xe0a523,.6));h.position.set(-.6+Math.random()*.8,.15+Math.random()*.4,.6);g.add(h)}return g}},
+   cone:{n:'за дорожным конусом',f(){const g=new T.Group();const c=new T.Mesh(new T.ConeGeometry(.6,1.7,32),M(0xff6a00,.5));c.position.y=.95;g.add(c);
+     const s=new T.Mesh(new T.CylinderGeometry(.33,.42,.22,32),M(0xffffff,.4));s.position.y=1.0;g.add(s);const b=new T.Mesh(new T.BoxGeometry(1.4,.12,1.4),M(0xff6a00,.5));b.position.y=.06;g.add(b);return g}},
+   snow:{n:'в сугробе',f(){const g=new T.Group();[[0,0,0,1.1],[.6,0,.2,.75],[-.6,0,.1,.8]].forEach(a=>{const s=new T.Mesh(new T.SphereGeometry(a[3],28,18),M(0xf2f7ff,.95));s.scale.y=.62;s.position.set(a[0],a[1]+.1,a[2]);g.add(s)});return g}},
+   laptop:{n:'за ноутбуком',f(){const g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(1.7,.08,1.1),M(0xb9c0cc,.35));b.position.y=.05;g.add(b);
+     const sc=new T.Group();const s=new T.Mesh(new T.BoxGeometry(1.7,1.1,.06),M(0xb9c0cc,.35));s.position.y=.55;sc.add(s);const d=new T.Mesh(new T.PlaneGeometry(1.55,.95),new T.MeshBasicMaterial({color:C(0x2a5bd7)}));d.position.set(0,.55,.035);sc.add(d);
+     sc.position.set(0,.08,-.5);sc.rotation.x=-.22;g.add(sc);return g}},
+   plant:{n:'за цветком',f(){const g=new T.Group();const p=new T.Mesh(new T.CylinderGeometry(.5,.38,.7,28),M(0xc8643c,.7));p.position.y=.35;g.add(p);
+     [[0,1.2,0,.5],[.35,1,.1,.38],[-.33,1.05,-.1,.4],[.05,1.55,.05,.32]].forEach(a=>{const l=new T.Mesh(new T.SphereGeometry(a[3],20,14),M(0x3fa34d,.7));l.position.set(a[0],a[1],a[2]);g.add(l)});return g}},
+   gift:{n:'за подарком',f(){const g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(1.3,1.2,1.3),M(0xe63946,.5));b.position.y=.6;g.add(b);
+     [[.22,1.22,1.32],[1.32,1.22,.22]].forEach(s=>{const r=new T.Mesh(new T.BoxGeometry(s[0],s[1],s[2]),M(0xffd166,.4));r.position.y=.6;g.add(r)});
+     [-1,1].forEach(s=>{const k=new T.Mesh(new T.TorusGeometry(.22,.07,10,20),M(0xffd166,.4));k.position.set(.2*s,1.32,0);k.rotation.y=Math.PI/2;g.add(k)});return g}},
+  };
+  const POOL=Object.keys(P);
+  const EMPTY=['Пусто! Только крошки 🧀','Нет её тут 🙃','Мимо! Крыса хихикает','Здесь только пыль','Не угадали — попробуйте ещё','Пусто, но пахнет сыром'];
+  const FOUND=['Нашли! 🎉','Попалась! 🐀','Есть! Глаз-алмаз!','Ура, вот она!'];
+
+  /* ---------- камера ---------- */
+  let camT={p:new T.Vector3(5.2,3.3,6),l:new T.Vector3(0,.65,-.3)},camP=camT.p.clone(),camL=camT.l.clone();
+  const narrow=()=>W()/H()<1.6;
+  function homeCam(){const n=narrow(),k=n?1.6:1.45;camT={p:new T.Vector3(3.6*k,2.25*k,4.1*k),l:new T.Vector3(0,n?1:.65,-.3)}}
+  function gameCam(){const k=narrow()?1.75:1;camT={p:new T.Vector3(0,3.2*k,7.2*k),l:new T.Vector3(0,.5,0)}}
+  homeCam();camP.copy(camT.p);
+
+  /* ---------- игра ---------- */
+  let state='idle',props=[],slots=[],hideIdx=-1,tries=0,lastSet=[],run=null,lift=null,peek=0,round=0;
+  const say=t=>{if(msg){msg.textContent=t;msg.classList.remove('pop');void msg.offsetWidth;msg.classList.add('pop')}};
+  function clearProps(){props.forEach(p=>scene.remove(p.g));props=[]}
+  function startRound(){
+    clearProps();round++;tries=0;state='hiding';btn.disabled=true;rat.visible=true;
+    const pool=POOL.filter(k=>!lastSet.includes(k));const pick=[];while(pick.length<3){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];pick.push(k)}lastSet=pick;
+    const xs=[-2.6,0,2.6].sort(()=>Math.random()-.5);
+    pick.forEach((k,i)=>{const g=P[k].f();g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.prop=i}});
+      g.position.set(xs[i],0,(Math.random()-.5)*.6);g.rotation.y=(Math.random()-.5)*.7;g.scale.setScalar(.001);scene.add(g);props.push({g,k,x:g.position.x,z:g.position.z,born:performance.now()+i*120})});
+    hideIdx=Math.floor(Math.random()*3);gameCam();
+    const target=props[hideIdx];
+    run={from:rat.position.clone(),to:new T.Vector3(target.x,0,target.z-1.25),t0:performance.now()+500,dur:1300};
+    say('Крыса ищет, куда спрятаться…');
+  }
+  function reveal(i){
+    if(state!=='seek'||lift)return;tries++;const p=props[i];lift={p,t0:performance.now(),hit:i===hideIdx};
+    if(i===hideIdx){state='found';say(FOUND[Math.floor(Math.random()*FOUND.length)]+' Крыса пряталась '+P[p.k].n+(tries>1?' (попыток: '+tries+')':' — с первой попытки!'));
+      try{if(typeof rain==='function')rain(['🎉','🧀','🐀','✨'],40,2600)}catch(_){}
+      setTimeout(()=>{rat.visible=true;run={from:rat.position.clone(),to:new T.Vector3(p.x,0,p.z+1.6),t0:performance.now(),dur:700,jump:true}},350);
+      setTimeout(()=>{btn.disabled=false;btn.textContent='🙈 Спрятать ещё раз'},1400)}
+    else say(EMPTY[Math.floor(Math.random()*EMPTY.length)]+' — это было '+P[p.k].n.replace(/^(за|под|в) /,'')+'.');
+  }
+  if(btn){btn.hidden=false;btn.addEventListener('click',()=>{if(state==='hiding')return;startRound()})}
+
+  /* ---------- управление ---------- */
+  let rotY=.45,vel=0,drag=null,jump=0;const el=R.domElement,ray=new T.Raycaster(),mv=new T.Vector2();
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0}});
+  addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.m+=Math.abs(dx);if(state==='idle'){rotY+=dx*.012;vel=dx*.012}});
+  addEventListener('pointerup',e=>{if(!drag)return;const tap=drag.m<6;drag=null;if(!tap)return;
+    const r=el.getBoundingClientRect();mv.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mv,cam);
+    if(state==='seek'){const hit=ray.intersectObjects(props.map(p=>p.g),true)[0];if(hit&&hit.object.userData.prop!=null)reveal(hit.object.userData.prop);return}
+    if(state==='idle'||state==='found'){if(ray.intersectObject(rat,true).length&&jump<=0){jump=1;squeak()}}});
+  function squeak(){const b=document.createElement('div');b.className='r3-bubble';b.textContent=ratPhrase();box.appendChild(b);setTimeout(()=>b.remove(),2600);try{window.Telegram.WebApp.HapticFeedback.impactOccurred('light')}catch(_){}}
+  addEventListener('resize',()=>{R.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix();state==='idle'?homeCam():gameCam()});
   let vis=true;new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(box);
-  const t0=performance.now();
+
+  /* ---------- анимация ---------- */
+  const t0=performance.now(),ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
   (function loop(now){requestAnimationFrame(loop);if(!vis)return;const t=(now-t0)/1000,m=reduce?0:1;
-   if(!drag){vel*=.94;rotY+=vel+.004*m}
-   const br=Math.sin(t*2.2)*.02*m;body.scale.set(.95+br,.78+br,1.45);
-   head.rotation.y=Math.sin(t*.7)*.35*m;head.rotation.x=Math.sin(t*1.3)*.08*m;
-   nose.position.z=1.03+Math.sin(t*18)*.015*(Math.sin(t*.9)>0?1:0)*m;
-   ears[0].rotation.z=-.25-Math.max(0,Math.sin(t*3.1)-.92)*3*m;ears[1].rotation.z=.25+Math.max(0,Math.sin(t*2.7+1)-.92)*3*m;
-   const bl=(t%4)<.12?.12:1;eyes.forEach(e=>e.scale.y=bl);
-   placeTail(t*m);
-   rat.rotation.y=rotY;rat.position.y=0;
-   if(jump>0){jump=Math.max(0,jump-.022);const p=1-jump;rat.position.y=Math.sin(p*Math.PI)*.9;rat.rotation.y=rotY+p*Math.PI*2}
+   camP.lerp(camT.p,.06);camL.lerp(camT.l,.06);cam.position.copy(camP);cam.lookAt(camL);
+   /* предметы появляются с пружинкой; поднятый предмет приподнимается и опускается */
+   props.forEach(p=>{const a=Math.min(1,Math.max(0,(now-p.born)/450));const s=a<1?(1-Math.pow(1-a,3))*(1+.25*Math.sin(a*Math.PI)):1;p.g.scale.setScalar(Math.max(.001,s));p.g.position.y=0});
+   if(lift){const k=Math.min(1,(now-lift.t0)/1100);const up=Math.sin(k*Math.PI);lift.p.g.position.y=up*1.6;lift.p.g.rotation.z=up*.25;if(k>=1){lift.p.g.position.y=0;lift.p.g.rotation.z=0;lift=null}}
+   /* бег крысы: семенит, подпрыгивая */
+   const sc=state==='idle'?1:.5;rat.scale.lerp(new T.Vector3(sc,sc,sc),.08);
+   if(run){const k=Math.min(1,Math.max(0,(now-run.t0)/run.dur));if(k>0){const e=ease(k);rat.position.lerpVectors(run.from,run.to,e);
+     const dir=new T.Vector3().subVectors(run.to,run.from);if(dir.lengthSq()>.01)rat.rotation.y=Math.atan2(dir.x,dir.z);rat.position.y=Math.abs(Math.sin(k*Math.PI*(run.jump?1:6)))*(run.jump?.9:.18)}
+     if(k>=1){const j=run.jump;run=null;rat.position.y=0;
+       if(state==='hiding'){peek=now;state='peek';say('Тсс… Где крыса? Нажмите на предмет!')}
+       if(j){rat.rotation.y=0}}}
+   if(state==='peek'){const k=(now-peek)/900;rat.visible=k<1?(Math.floor(k*6)%2===0):false;if(k>=1){rat.visible=false;state='seek'}}
+   if(state==='idle'){if(!drag){vel*=.94;rotY+=vel;if(Math.abs(vel)<.002)rotY+=(.75+Math.sin(t*.35)*.65*m-rotY)*.012}rat.rotation.y=rotY}
+   /* дыхание, нос, уши, моргание, хвост */
+   const br=Math.sin(t*2.2)*.015*m;body.scale.set(1+br,1+br,1);
+   head.rotation.y=Math.sin(t*.7)*.3*m;head.rotation.x=.12+Math.sin(t*1.3)*.07*m;
+   nose.position.z=1.27+Math.sin(t*18)*.012*(Math.sin(t*.9)>0?1:0)*m;
+   ears[0].rotation.z=-.3+Math.max(0,Math.sin(t*3.1)-.9)*2.5*m;ears[1].rotation.z=.3-Math.max(0,Math.sin(t*2.7+1)-.9)*2.5*m;
+   eyes.forEach(e=>e.scale.y=(t%4)<.12?.15:1);
+   tailG.rotation.y=Math.sin(t*1.6)*.28*m;tailG.rotation.x=Math.sin(t*1.1)*.05*m;
+   if(jump>0&&state!=='seek'){jump=Math.max(0,jump-.022);const p=1-jump;rat.position.y=Math.sin(p*Math.PI)*.9;rat.rotation.y=(state==='idle'?rotY:0)+p*Math.PI*2}
    R.render(scene,cam)})(t0);
  }
 })();
+
 window.__map={refreshTiles(){lastStyle='';render()}};
 /* пока карту не трогали — при смене размера окна снова показываем весь маршрут */
 let touched=false; ['pointerdown','wheel'].forEach(ev=>mapEl.addEventListener(ev,e=>{if(!e.target.closest('.layers'))touched=true},{passive:true}));
