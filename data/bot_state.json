@@ -1,12 +1,13 @@
 {
- "offset": 404451361,
+ "offset": 404451362,
  "owner": "217481",
  "allowed": [
   "217481"
  ],
  "names": {
   "217481": "Viktor B.",
-  "996154114": "VLADLEN"
+  "996154114": "VLADLEN",
+  "9099897127": "Путешествие крысы"
  },
  "last": {},
  "groups": {},
@@ -16,5 +17,5 @@
   "thread": "5050"
  },
  "username": "puteshestvie_krysy_nrsk_bot",
- "main_app": false
+ "main_app": true
 }
