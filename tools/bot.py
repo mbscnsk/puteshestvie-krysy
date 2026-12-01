@@ -373,6 +373,17 @@ class Bot:
             if bool(me.get("has_main_web_app")) != bool(self.state.get("main_app")):
                 self.state["main_app"] = bool(me.get("has_main_web_app"))
                 print("Главное мини-приложение:", self.state["main_app"])
+                home = self.state.get("home") or {}
+                if self.state["main_app"] and home.get("chat"):
+                    # мини-приложение только что включили — закрепляем в «норе» кнопку, которая открывает его прямо в Telegram
+                    r = {"chat_id": int(home["chat"]), "pin": True,
+                         "text": "🐀 Карта похождений крысы теперь открывается прямо в Telegram — жмите кнопку ниже.\n"
+                                 "Новое место: фото с подписью «Название; дата; описание», потом геопозиция.",
+                         "reply_markup": {"inline_keyboard": [[{"text": "🗺 Открыть карту", "url": f"https://t.me/{me.get('username')}?startapp"}]]}}
+                    if home.get("thread") not in (None, "0"):
+                        r["message_thread_id"] = int(home["thread"])
+                    self.replies.append(r)
+                    self.changed = True
         except Exception as e:
             print("getMe не удался:", e)
         try:
@@ -383,6 +394,7 @@ class Bot:
         if not ups:
             print("Новых сообщений нет.")
             save(STATE, self.state)
+            save(REPLIES, self.replies)
             if self.changed:  # после первой настройки — показать на сайте кнопку «Добавить место»
                 sys.path.insert(0, os.path.join(ROOT, "tools"))
                 import build_site
