@@ -219,8 +219,9 @@
   "lat": 69.342312,
   "lon": 88.199447,
   "icon": "📍",
-  "show": true,
+  "show": false,
   "photos": [],
-  "from_telegram": "Viktor"
+  "from_telegram": "Viktor",
+  "upd": 1796131541
  }
 ]
