@@ -383,7 +383,7 @@ class Bot:
 
     # ================= пошаговый мастер и редактирование (только в личке с ботом) =================
     B_ADD, B_MY, B_HELP, B_CANCEL = "➕ Добавить место", "✏️ Мои места", "❓ Как это работает", "❌ Отмена"
-    B_NEXT, B_NOPHOTO, B_SKIP, B_HERE, B_PICK, B_EXIF = "Дальше ➡️", "Без фото", "Пропустить", "📍 Я сейчас здесь", "🗺 Выбрать на карте", "📷 Как на фото"
+    B_NEXT, B_NOPHOTO, B_SKIP, B_HERE, B_PICK, B_EXIF = "Дальше ➡️", "Без фото", "Пропустить", "📍 Я сейчас здесь", "🗺 Выбрать на карте", "📷 Из фото (файлом)"
     B_DONE, B_CLEAR = "✅ Готово", "Очистить"
     STEPS = ["photo", "title", "date", "desc", "geo"]
 
@@ -404,13 +404,31 @@ class Bot:
         if c:
             u += f"&lat={c[0]}&lon={c[1]}"
         rows = [[{"text": self.B_HERE, "request_location": True}], [{"text": self.B_PICK, "web_app": {"url": u}}]]
-        if fl.get("photo_gps"):
-            rows.append([self.B_EXIF])
+        rows.append([self.B_EXIF])
         rows.append([self.B_SKIP] if fl["kind"] == "add" else [])
         return self.kb(*rows)
 
+    EXIF_HOW = "Отправьте фото ФАЙЛОМ: 📎 → Файл → выберите фото — тогда геометка сохранится."
+
+    def exif_refusal(self, fl):
+        if fl.get("files_nogps"):
+            return ("📷 В присланном файле геометки нет — видимо, камере не разрешена геолокация "
+                    "(iPhone: Настройки → Конфиденциальность → Службы геолокации → Камера). Выберите точку другим способом.")
+        return "📷 В обычных фото геометки нет — Telegram её стирает. " + self.EXIF_HOW + " Пришлите файл прямо сейчас — проверю."
+
+    def exif_check(self, msg, fl, img):
+        """Фото пришло на шаге «Где это?»: файлом с геометкой — берём точку; иначе объясняем, почему нельзя."""
+        if not img[2]:
+            return None, "📷 Это обычное фото — Telegram стёр из него геометку. " + self.EXIF_HOW
+        c = self.file_gps(img[0])
+        if not c:
+            fl["files_nogps"] = fl.get("files_nogps", 0) + 1
+            return None, self.exif_refusal(fl)
+        return c, None
+
     GEO_HELP = ("• «📍 Я сейчас здесь» — если вы на этом месте прямо сейчас;\n"
                 "• «🗺 Выбрать на карте» — откроется карта: подвиньте её так, чтобы булавка встала на место, и нажмите «Выбрать эту точку»;\n"
+                "• «📷 Из фото (файлом)» — если фото отправлено файлом и в нём есть геометка;\n"
                 "• или пришлите ссылку из Яндекс/Google Карт, или 📎 → Геопозиция.")
 
     def can_edit(self, uid, p):
@@ -512,7 +530,7 @@ class Bot:
             self.reply(msg, prefix + f"📝 Шаг {n} из 5. Пара слов — что тут было? Можно смешно 🙂",
                        markup=self.kb([self.B_SKIP]))
         elif s == "geo":
-            extra = "\n📷 В фото нашлась геометка — нажмите «Как на фото»." if fl.get("photo_gps") else ""
+            extra = "\n📷 В фото нашлась геометка — нажмите «Из фото (файлом)», и точка встанет сама." if fl.get("photo_gps") else ""
             self.reply(msg, prefix + f"📍 Шаг {n} из 5. Где это было?\n" + self.GEO_HELP + extra, markup=self.geo_kb(fl))
         return True
 
@@ -523,10 +541,23 @@ class Bot:
     def add_step(self, msg, uid, fl, text):
         s = fl["step"]
         img = self.msg_img(msg)
+        if img and s == "geo" and not msg.get("media_group_id"):  # фото на шаге «Где это?» — пробуем взять точку
+            if [img[0], img[1]] not in fl["photos"]:
+                fl["photos"].append([img[0], img[1]])
+            c, why = self.exif_check(msg, fl, img)
+            if c:
+                fl["coords"] = fl["photo_gps"] = c
+                return self.add_finish(msg, fl)
+            self.reply(msg, why + "\nФото сохраню вместе с местом.", markup=self.geo_kb(fl))
+            return True
         if img:  # фото принимаем на любом шаге
             fl["photos"].append([img[0], img[1]])
             if img[2] and not fl.get("photo_gps"):
                 fl["photo_gps"] = self.file_gps(img[0])
+                if not fl["photo_gps"]:
+                    fl["files_nogps"] = fl.get("files_nogps", 0) + 1
+            elif not img[2]:
+                fl["plain"] = fl.get("plain", 0) + 1
             cap = msg.get("caption") or ""
             if cap and not fl.get("title"):  # подпись к фото = название (и дата/описание, если есть)
                 t, d, ds, c = parse_caption(cap)
@@ -579,9 +610,12 @@ class Bot:
         if s == "geo":
             if text == self.B_SKIP:
                 return self.add_finish(msg, fl)
-            if text == self.B_EXIF and fl.get("photo_gps"):
-                fl["coords"] = fl["photo_gps"]
-                return self.add_finish(msg, fl)
+            if text == self.B_EXIF:
+                if fl.get("photo_gps"):
+                    fl["coords"] = fl["photo_gps"]
+                    return self.add_finish(msg, fl)
+                self.reply(msg, self.exif_refusal(fl), markup=self.geo_kb(fl))
+                return True
             c = self.msg_coords(msg, text)
             if c:
                 fl["coords"] = c
@@ -740,8 +774,15 @@ class Bot:
             done = "описание"
         elif f == "geo":
             c = self.msg_coords(msg, text)
-            if text == self.B_EXIF and fl.get("photo_gps"):
-                c = fl["photo_gps"]
+            img = self.msg_img(msg)
+            if img:
+                c, why = self.exif_check(msg, fl, img)
+                if not c:
+                    self.reply(msg, why, markup=self.geo_kb(fl, p))
+                    return True
+            elif text == self.B_EXIF:
+                self.reply(msg, self.exif_refusal(fl), markup=self.geo_kb(fl, p))
+                return True
             if not c:
                 self.reply(msg, "Не нашёл тут точки 🤔\n" + self.GEO_HELP, markup=self.geo_kb(fl, p))
                 return True
@@ -759,7 +800,15 @@ class Bot:
         for uid, (msg, fl) in self.acks.items():
             if fl["kind"] == "add":
                 n = len(fl["photos"])
-                gps = "\n📷 В фото есть геометка — точку поставлю по ней." if fl.get("photo_gps") else ""
+                if fl.get("photo_gps"):
+                    gps = "\n📷 В фото есть геометка — на последнем шаге нажмите «Из фото», и точка встанет сама."
+                elif fl.get("files_nogps"):
+                    gps = "\n📷 В файле геометки нет — точку выберем на последнем шаге."
+                elif fl.get("plain") and not fl.get("hinted"):
+                    fl["hinted"] = 1
+                    gps = "\nℹ️ Обычные фото приходят без геометки. Хотите, чтобы точка взялась из фото, — отправьте его файлом (📎 → Файл). Не обязательно: точку можно выбрать на карте."
+                else:
+                    gps = ""
                 if fl["step"] == "photo":
                     self.reply(msg, f"📸 Фото: {n}. Ещё — просто пришлите. Всё — жмите «Дальше ➡️».{gps}", markup=self.kb([self.B_NEXT]))
                 else:
