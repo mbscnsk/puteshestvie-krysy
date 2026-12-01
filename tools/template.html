@@ -493,9 +493,32 @@ footer .r:active{transform:scale(1.3) rotate(-10deg)}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .card{opacity:1;transform:none}
 }
+/* ---------- выбор точки на карте (открывается из бота: ?pick=1) ---------- */
+html.pick header.hero,html.pick footer,html.pick #tabbar,html.pick #progress,html.pick main>section:not(#route),
+html.pick #route .sec-head,html.pick #timeline,html.pick .chips,html.pick .map-hint,html.pick #ratMarker,html.pick #popup,html.pick #themeBtn{display:none!important}
+html.pick body{padding:0;overflow:hidden}
+html.pick .map-wrap{position:fixed;inset:0;z-index:50}
+html.pick .map{height:100vh;height:100dvh;min-height:0;border-radius:0;border:0;touch-action:none}
+html.pick .route-grid{display:block}
+.pick-ui{display:none}
+html.pick .pick-ui{display:block}
+.pick-pin{position:fixed;left:50%;top:50%;z-index:60;pointer-events:none;font-size:44px;line-height:1;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));transition:transform .15s}
+.pick-pin.up{transform:translate(-50%,-118%)}
+.pick-dot{position:fixed;left:50%;top:50%;z-index:59;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#000;opacity:.35;pointer-events:none}
+.pick-top{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:60;background:var(--card);color:var(--ink);border-radius:16px;padding:10px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.35;text-align:center}
+.pick-top small{display:block;color:var(--muted);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.pick-bot{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px}
+.pick-bot button{border:0;border-radius:16px;padding:15px 16px;font:inherit;font-weight:750;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#pickOk{flex:1;background:var(--ink);color:var(--bg)}
+html.pick .map-ui{top:calc(96px + env(safe-area-inset-top))}
+html.pick .layers{top:calc(96px + env(safe-area-inset-top));bottom:auto}
+html.pick .scalebar,html.pick .attrib{bottom:calc(84px + env(safe-area-inset-bottom))}
+#pickMe{background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
+<script>if(/[?&]pick=1/.test(location.search))document.documentElement.classList.add('pick')</script>
 <div class="progress" id="progress" aria-hidden="true"><i id="progBar"></i><b id="progRat">🐀</b></div>
 <button class="theme-btn" id="themeBtn" aria-label="Сменить тему" title="Тема: авто / светлая / тёмная">🌓</button>
 
@@ -599,6 +622,11 @@ footer .r:active{transform:scale(1.3) rotate(-10deg)}
 </main>
 <footer class="wrap"><span class="r">🐀</span><span id="foot"></span></footer>
 
+<div class="pick-ui" id="pickUI" aria-live="polite">
+  <div class="pick-top">Подвиньте карту, чтобы булавка встала на место<small id="pickLL"></small></div>
+  <div class="pick-dot"></div><div class="pick-pin" id="pickPin">📍</div>
+  <div class="pick-bot"><button id="pickMe" type="button" aria-label="Где я">🎯</button><button id="pickOk" type="button">Выбрать эту точку</button></div>
+</div>
 <nav class="tabbar" id="tabbar" aria-label="Разделы">
   <a href="#top" data-t="top">🏠<span>Главная</span></a><a href="#route" data-t="route">🗺<span>Карта</span></a><a href="#gameWrap" data-t="gameWrap" hidden>🐀<span>Прятки</span></a><a href="#gallery-sec" data-t="gallery-sec">📸<span>Фото</span></a><a href="#history-sec" data-t="history-sec" hidden>📜<span>История</span></a>
 </nav>
@@ -1461,6 +1489,25 @@ let lastW=0; new ResizeObserver(()=>{const w=mapEl.clientWidth+'x'+mapEl.clientH
 {const v0=fitAll();if(v0){cx=v0.x;cy=v0.y;z=v0.z}}  /* камера сразу на маршруте — без лишних плиток с края света */
 setLayer(LAYERS[layer]!==undefined?layer:'ya');
 setView(fitAll()||{x:proj(69.35,88.2).x,y:proj(69.35,88.2).y,z:11});
+/* выбор точки для бота: булавка в центре экрана, «Выбрать эту точку» отправляет координаты боту и закрывает окно */
+if(document.documentElement.classList.contains('pick')){
+  touched=true;const q=new URLSearchParams(location.search),la=parseFloat(q.get('lat')),lo=parseFloat(q.get('lon'));
+  if(isFinite(la)&&isFinite(lo)){const w=proj(la,lo);setView({x:w.x,y:w.y,z:16})}else{const v=fitAll();if(v)setView({x:v.x,y:v.y,z:Math.max(v.z,13)})}
+  const ll=()=>{const c=unproj(cx,cy);return{lat:+c.lat.toFixed(6),lon:+c.lon.toFixed(6)}};
+  const show=()=>{const c=ll();$('#pickLL').textContent=c.lat.toFixed(5)+', '+c.lon.toFixed(5)};show();
+  mapEl.addEventListener('pointerdown',()=>$('#pickPin').classList.add('up'));
+  window.addEventListener('pointerup',()=>$('#pickPin').classList.remove('up'));
+  new MutationObserver(show).observe($('#tiles'),{childList:true,subtree:true,attributes:true});
+  ['pointermove','wheel'].forEach(ev=>mapEl.addEventListener(ev,()=>requestAnimationFrame(show),{passive:true}));
+  $('#pickMe').onclick=()=>{if(!navigator.geolocation)return toast('Телефон не дал геопозицию — подвиньте карту вручную');
+    toast('Ищу, где вы…');navigator.geolocation.getCurrentPosition(p=>{const w=proj(p.coords.latitude,p.coords.longitude);flyTo({x:w.x,y:w.y,z:17},700).then(show)},
+      ()=>toast('Телефон не дал геопозицию — подвиньте карту вручную'),{enableHighAccuracy:true,timeout:10000})};
+  $('#pickOk').onclick=()=>{const c=ll(),W=window.Telegram&&window.Telegram.WebApp;
+    try{W&&W.HapticFeedback&&W.HapticFeedback.notificationOccurred('success')}catch(_){}
+    if(W&&W.sendData&&W.initData!==undefined){try{W.sendData(JSON.stringify({pick:1,lat:c.lat,lon:c.lon}));return}catch(_){}}
+    try{navigator.clipboard&&navigator.clipboard.writeText(c.lat+', '+c.lon)}catch(_){}
+    toast('📍 '+c.lat+', '+c.lon+' — скопировано. Пришлите эти координаты боту.',5000)};
+}
 })();
 </script>
 </body>

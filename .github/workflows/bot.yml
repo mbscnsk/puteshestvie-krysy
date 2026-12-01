@@ -13,9 +13,11 @@ concurrency:
 jobs:
   bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # всегда свежая версия: запуск мог ждать в очереди, пока шёл предыдущий
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -24,7 +26,7 @@ jobs:
       - name: Новые сообщения
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-        run: python tools/bot.py
+        run: python tools/bot.py --live
       - name: Сохранить на GitHub
         id: push
         run: |
@@ -33,6 +35,7 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -q -m "Бот: новые места и фото"
+          git pull -q --rebase origin main || true
           git push -q
           echo "changed=1" >> "$GITHUB_OUTPUT"
       - name: Обновить сайт
