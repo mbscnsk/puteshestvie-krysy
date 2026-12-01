@@ -30,7 +30,8 @@ SITE = "https://mbscnsk.github.io/puteshestvie-krysy/"
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 SIZE, QUALITY = 1600, 80
 ALLOWED = ["message", "edited_message", "callback_query"]
-LIVE_MAX, LIVE_IDLE, LIVE_IDLE_FLOW = 8 * 60, 120, 240  # «на связи»: не дольше 8 мин; ждём 2 мин тишины (4 — посреди мастера)
+LIVE_MAX, LIVE_IDLE, LIVE_IDLE_FLOW = 25 * 60, 10 * 60, 15 * 60  # «на связи»: до 25 мин; ждём 10 мин тишины (15 — посреди мастера)
+PUBLISH_AFTER = 45  # через сколько секунд тишины выкладывать правки на сайт, не дожидаясь конца сессии
 
 
 def api(method, **params):
@@ -219,6 +220,8 @@ def parse_date(text, ts):
                 dt = datetime.date(today.year - 1, mo, d)
     except ValueError:
         return None
+    if dt.year < 1950 or dt > today + datetime.timedelta(days=1):  # опечатка в годе (например, 0001 или 2062)
+        return None
     return dt.strftime("%d.%m.%Y")
 
 
@@ -378,7 +381,7 @@ class Bot:
             "• фото с подписью «Название; дата; описание» — сразу новое место (без даты — спрошу);\n"
             "• потом геопозиция (📎 → Геопозиция) или ссылка из Яндекс/Google Карт — это точка места;\n"
             "• фото, отправленное файлом (📎 → Файл), приносит свою геометку — точка поставится сама.\n\n"
-            "Я просыпаюсь раз в 5 минут, а пока мы переписываемся — отвечаю сразу. Если кнопка «думает» — значит, я дремлю: отвечу в течение 5 минут.\n"
+            "Я просыпаюсь раз в 5 минут, а пока мы переписываемся (и ещё 10 минут после) — отвечаю сразу. Если кнопка «думает» — значит, я дремлю: отвечу в течение 5 минут.\n"
             "/list — все места, /gde — где крыса сейчас, /cancel — отменить.")
 
     # ================= пошаговый мастер и редактирование (только в личке с ботом) =================
@@ -1230,11 +1233,14 @@ class Bot:
     def live_loop(self, t0):
         """Пока человек переписывается с ботом в личке — отвечаем сразу (длинный опрос Telegram), а не раз в 5 минут.
         Сессия ограничена по времени: потом изменения сохраняются на GitHub и сайт пересобирается."""
-        n, last = 0, time.time()
+        n, last, unpublished = 0, time.time(), False
         print("На связи: живой диалог")
         while True:
             self.flush()
             now = time.time()
+            if unpublished and now - last > PUBLISH_AFTER:
+                self.publish()  # человек замолчал — выкладываем, сайт обновится через 1–2 минуты
+                unpublished = False
             idle = LIVE_IDLE_FLOW if self.state.get("flow") else LIVE_IDLE
             if now - t0 > LIVE_MAX or now - last > idle:
                 break
@@ -1250,9 +1256,45 @@ class Bot:
                 n += len(ups)
                 last = time.time()
                 self.save_all()  # чтобы ничего не потерять, если сессию оборвут
+                unpublished = unpublished or self.changed
         self.flush()
         print(f"Сессия «на связи» закончена: {int(time.time() - t0)} с")
         return n
+
+    def publish(self):
+        """Промежуточное сохранение на GitHub посреди долгой сессии (только в GitHub Actions)."""
+        if not os.environ.get("GITHUB_ACTIONS"):
+            return
+        import subprocess
+        self.save_all()
+        try:
+            sys.path.insert(0, os.path.join(ROOT, "tools"))
+            import build_site
+            build_site.build()
+            g = lambda *a: subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True, timeout=120)
+            g("add", "-A")
+            if g("diff", "--cached", "--quiet").returncode == 0:
+                return
+            g("commit", "-q", "-m", "Бот: новые места и фото")
+            if g("pull", "-q", "--rebase", "origin", "main").returncode != 0:
+                g("rebase", "--abort")
+                print("Промежуточное сохранение отложено: на GitHub есть свежие изменения")
+                return
+            if g("push", "-q").returncode != 0:
+                print("Промежуточное сохранение не удалось — повторю в конце сессии")
+                return
+            tok = os.environ.get("GH_TOKEN")
+            repo = os.environ.get("GITHUB_REPOSITORY")
+            if tok and repo:
+                req = urllib.request.Request(f"https://api.github.com/repos/{repo}/pages/builds", data=b"", method="POST",
+                                             headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"})
+                try:
+                    urllib.request.urlopen(req, timeout=20).close()
+                except Exception as e:
+                    print("Пересборка сайта не запустилась:", e)
+            print("Промежуточно сохранено на GitHub")
+        except Exception as e:
+            print("Промежуточное сохранение не удалось:", e)
 
     def flush(self):
         if self.replies:
