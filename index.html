@@ -74,6 +74,7 @@ a{color:inherit}
 .trail .rat span{display:inline-block;animation:hop .35s ease-in-out infinite alternate}
 @keyframes hop{to{transform:translateY(-6px) rotate(-4deg)}}
 .scroll-hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:2;font-size:13px;opacity:.7;letter-spacing:.08em;text-transform:uppercase}
+.tg .scroll-hint{display:none}
 .theme-btn{position:fixed;top:14px;right:14px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--shadow);font-size:19px;display:grid;place-items:center}
 
 /* ---------- цифры ---------- */
@@ -284,7 +285,7 @@ footer .r{font-size:28px;display:block;margin-bottom:6px}
       <li>В столбец «Координаты» вставьте точку из Google Earth, Google Карт или Яндекс Карт, например <code>69°20'33"N 88°12'44"E</code> или <code>69.3425, 88.2122</code>.</li>
       <li>Выберите значок-эмодзи (необязательно) и сохраните таблицу.</li>
       <li>Фото положите в папку <code>Фото</code> → папку с тем же названием, что и место. Папку можно создать самому, или она появится после первой сборки.</li>
-      <li>Дважды щёлкните <code>Обновить сайт.command</code>: сайт пересоберётся и откроется сам.</li>
+      <li>Дважды щёлкните <code>Обновить сайт.command</code>: сайт заберёт новое из Telegram, пересоберётся, выложится в интернет и откроется.</li>
     </ol>
   </details>
 </main>
@@ -298,7 +299,7 @@ footer .r{font-size:28px;display:block;margin-bottom:6px}
   <button class="nx" id="lbN" aria-label="Следующее">›</button>
 </div>
 
-<script>const DATA = {"site": {"title": "Путешествие крысы", "subtitle": "Норильск · Талнах", "lead": "Хроника похождений по Норильску и Талнаху: офис, цеха, квартиры друзей, трейл на 30 км и кальян у зумерши.", "footer": "Карта мест — Дамир Нуриев (Google Планета Земля, 01.12.2026)"}, "places": [{"n": "1", "title": "Офис ДИ", "date": "", "desc": "", "icon": "🏢", "lat": 69.342578, "lon": 88.212258, "photos": [], "area": "Норильск"}, {"n": "2", "title": "Цех РТИ", "date": "", "desc": "", "icon": "🏭", "lat": 69.322317, "lon": 88.213497, "photos": [], "area": "Норильск"}, {"n": "3", "title": "НОФ", "date": "", "desc": "", "icon": "⚙️", "lat": 69.310747, "lon": 88.178122, "photos": [], "area": "Норильск"}, {"n": "4", "title": "Квартира обогатителя", "date": "", "desc": "", "icon": "🏠", "lat": 69.347119, "lon": 88.203408, "photos": [], "area": "Норильск"}, {"n": "5", "title": "Встреча КНВР", "date": "", "desc": "", "icon": "🤝", "lat": 69.343536, "lon": 88.210997, "photos": [], "area": "Норильск"}, {"n": "6", "title": "Квартира Юрки", "date": "", "desc": "", "icon": "🏡", "lat": 69.348625, "lon": 88.1837, "photos": [], "area": "Норильск"}, {"n": "7", "title": "Квартира Димки", "date": "", "desc": "", "icon": "🛋️", "lat": 69.355825, "lon": 88.180289, "photos": [], "area": "Норильск"}, {"n": "8", "title": "Смотрела ДНС из капюшона", "date": "", "desc": "", "icon": "👀", "lat": 69.35325, "lon": 88.194158, "photos": [], "area": "Норильск"}, {"n": "9", "title": "Квартира Яна", "date": "", "desc": "", "icon": "🏘️", "lat": 69.482811, "lon": 88.388692, "photos": [], "area": "Талнах"}, {"n": "10", "title": "Бегала трейл 30 км", "date": "", "desc": "", "icon": "🏃‍♀️", "lat": 69.478308, "lon": 88.682592, "photos": [], "area": "Талнах"}, {"n": "11", "title": "Квартира Семёна", "date": "", "desc": "", "icon": "🚪", "lat": 69.353733, "lon": 88.207725, "photos": [], "area": "Норильск"}, {"n": "12", "title": "Напугала вахтёршу", "date": "", "desc": "", "icon": "😱", "lat": 69.339975, "lon": 88.210278, "photos": [], "area": "Норильск"}, {"n": "13", "title": "Принимала квартиру", "date": "", "desc": "", "icon": "🔑", "lat": 69.351344, "lon": 88.166528, "photos": [], "area": "Норильск"}, {"n": "14", "title": "Курила кальян в квартире зумерши", "date": "", "desc": "", "icon": "💨", "lat": 69.362131, "lon": 88.184875, "photos": [], "area": "Норильск"}, {"n": "15", "title": "Провела ночь с Ильёй", "date": "", "desc": "", "icon": "🌙", "lat": 69.350886, "lon": 88.20975, "photos": [], "area": "Норильск"}], "labels": [{"title": "Норильск", "lat": 69.349, "lon": 88.201}, {"title": "Талнах", "lat": 69.49, "lon": 88.4}], "cover": null, "built": "01.12.2026 13:33"};</script>
+<script>const DATA = {"site": {"title": "Путешествие крысы", "subtitle": "Норильск · Талнах", "lead": "Хроника похождений по Норильску и Талнаху: офис, цеха, квартиры друзей, трейл на 30 км и кальян у зумерши.", "footer": "Карта мест — Дамир Нуриев (Google Планета Земля, 01.12.2026)", "bot": ""}, "places": [{"n": "1", "title": "Офис ДИ", "date": "", "desc": "", "icon": "🏢", "lat": 69.34257777777778, "lon": 88.21225833333334, "photos": [], "area": "Норильск"}, {"n": "2", "title": "Цех РТИ", "date": "", "desc": "", "icon": "🏭", "lat": 69.32231666666667, "lon": 88.21349722222223, "photos": [], "area": "Норильск"}, {"n": "3", "title": "НОФ", "date": "", "desc": "", "icon": "⚙️", "lat": 69.31074722222222, "lon": 88.17812222222223, "photos": [], "area": "Норильск"}, {"n": "4", "title": "Квартира обогатителя", "date": "", "desc": "", "icon": "🏠", "lat": 69.34711944444444, "lon": 88.20340833333334, "photos": [], "area": "Норильск"}, {"n": "5", "title": "Встреча КНВР", "date": "", "desc": "", "icon": "🤝", "lat": 69.3435361111111, "lon": 88.21099722222222, "photos": [], "area": "Норильск"}, {"n": "6", "title": "Квартира Юрки", "date": "", "desc": "", "icon": "🏡", "lat": 69.348625, "lon": 88.1837, "photos": [], "area": "Норильск"}, {"n": "7", "title": "Квартира Димки", "date": "", "desc": "", "icon": "🛋️", "lat": 69.355825, "lon": 88.1802888888889, "photos": [], "area": "Норильск"}, {"n": "8", "title": "Смотрела ДНС из капюшона", "date": "", "desc": "", "icon": "👀", "lat": 69.35324999999999, "lon": 88.19415833333333, "photos": [], "area": "Норильск"}, {"n": "9", "title": "Квартира Яна", "date": "", "desc": "", "icon": "🏘️", "lat": 69.48281111111112, "lon": 88.38869166666667, "photos": [], "area": "Талнах"}, {"n": "10", "title": "Бегала трейл 30 км", "date": "", "desc": "", "icon": "🏃‍♀️", "lat": 69.47830833333333, "lon": 88.68259166666667, "photos": [], "area": "Талнах"}, {"n": "11", "title": "Квартира Семёна", "date": "", "desc": "", "icon": "🚪", "lat": 69.35373333333332, "lon": 88.207725, "photos": [], "area": "Норильск"}, {"n": "12", "title": "Напугала вахтёршу", "date": "", "desc": "", "icon": "😱", "lat": 69.339975, "lon": 88.21027777777778, "photos": [], "area": "Норильск"}, {"n": "13", "title": "Принимала квартиру", "date": "", "desc": "", "icon": "🔑", "lat": 69.35134444444444, "lon": 88.16652777777779, "photos": [], "area": "Норильск"}, {"n": "14", "title": "Курила кальян в квартире зумерши", "date": "", "desc": "", "icon": "💨", "lat": 69.36213055555555, "lon": 88.184875, "photos": [], "area": "Норильск"}, {"n": "15", "title": "Провела ночь с Ильёй", "date": "", "desc": "", "icon": "🌙", "lat": 69.35088611111111, "lon": 88.20975, "photos": [], "area": "Норильск"}], "labels": [{"title": "Норильск", "lat": 69.349, "lon": 88.201}, {"title": "Талнах", "lat": 69.49, "lon": 88.4}], "cover": null, "built": "01.12.2026 13:52"};</script>
 <script>
 (function(){
 "use strict";
@@ -312,6 +313,11 @@ const mq=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(t){ if(t==='light'||t==='dark') document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme;
   $('#themeBtn').textContent = t==='light'?'☀️':t==='dark'?'🌙':'🌓'; if(window.__map) __map.refreshTiles(); }
 let theme=store.get('rat-theme')||'auto'; applyTheme(theme);
+/* открыт как мини-приложение внутри Telegram: разворачиваем на весь экран и берём тему Telegram */
+if(/tgWebApp/.test(location.hash+location.search)){const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';
+  s.onload=()=>{try{const W=window.Telegram.WebApp;W.ready();W.expand();document.documentElement.classList.add('tg');
+    if(theme==='auto'&&W.colorScheme){document.documentElement.dataset.theme=W.colorScheme}
+    W.onEvent&&W.onEvent('themeChanged',()=>{if(theme==='auto')document.documentElement.dataset.theme=W.colorScheme})}catch(e){}};document.head.appendChild(s)}
 $('#themeBtn').onclick=()=>{theme=theme==='auto'?'light':theme==='light'?'dark':'auto';store.set('rat-theme',theme);applyTheme(theme)};
 mq.addEventListener&&mq.addEventListener('change',()=>applyTheme(theme));
 const isDark=()=>theme==='dark'||(theme==='auto'&&mq.matches);
@@ -330,6 +336,8 @@ const words=S.title.trim().split(/\s+/); const lastWord=words.pop();
 $('#heroTitle').innerHTML=(words.length?esc(words.join(' '))+'<br>':'')+'<span>'+esc(lastWord)+'</span>';
 $('#kicker').textContent='📍 '+(S.subtitle||areas.join(' · '));
 $('#heroLead').textContent=S.lead||'';
+if(S.bot){const a=document.createElement('a');a.className='btn btn-ghost';a.href='https://t.me/'+encodeURIComponent(S.bot);a.target='_blank';a.rel='noopener';a.textContent='➕ Добавить место';document.querySelector('.hero .btns').appendChild(a);
+  const li=document.createElement('li');li.innerHTML='Или проще — с телефона: отправьте фото боту <a href="https://t.me/'+esc(S.bot)+'" target="_blank" rel="noopener"><code>@'+esc(S.bot)+'</code></a> с подписью «Название; дата; описание», потом геопозицию. Сайт обновится сам через 5–15 минут.';document.querySelector('#howto ol').prepend(li)}
 if(DATA.cover){const h=$('.hero');h.classList.add('has-photo');const d=document.createElement('div');d.className='hero-photo';d.style.backgroundImage='url('+DATA.cover+')';h.prepend(d)}
 $('#stats').innerHTML=[
   [P.length,plural(P.length,'место','места','мест')],
@@ -564,3 +572,4 @@ setView(fitAll()||{x:proj(69.35,88.2).x,y:proj(69.35,88.2).y,z:11});
 </script>
 </body>
 </html>
+<!--v:a6009835bd1ffa81-->
