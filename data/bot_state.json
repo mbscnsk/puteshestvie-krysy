@@ -1,5 +1,5 @@
 {
- "offset": 404451362,
+ "offset": 404451363,
  "owner": "217481",
  "allowed": [
   "217481"
@@ -17,5 +17,14 @@
   "thread": "5050"
  },
  "username": "puteshestvie_krysy_nrsk_bot",
- "main_app": true
+ "main_app": true,
+ "game": {
+  "status": "free",
+  "round": 0,
+  "rounds": [],
+  "hunt": {},
+  "used": {},
+  "last_remind": "",
+  "intro": 1
+ }
 }
