@@ -1,0 +1,4 @@
+.bot_replies.json
+*.tmp
+.DS_Store
+__pycache__/

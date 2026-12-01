@@ -1,0 +1,46 @@
+# Telegram-бот: каждые ~5 минут забирает новые сообщения, добавляет места и фото, пересобирает сайт.
+name: Telegram-бот
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: bot
+  cancel-in-progress: false
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Библиотеки для фото
+        run: pip install --quiet pillow pillow-heif
+      - name: Новые сообщения
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: python tools/bot.py
+      - name: Сохранить на GitHub
+        id: push
+        run: |
+          git config user.name "rat-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -q -m "Бот: новые места и фото"
+          git push -q
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: Обновить сайт
+        if: steps.push.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+      - name: Ответить в Telegram
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: python tools/bot.py --send-replies
