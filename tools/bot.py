@@ -199,6 +199,11 @@ def parse_caption(text):
         i += 1
     title = rest[0] if rest else ""
     date, desc = "", ""
+    if len(rest) == 1 and len(title) > 40:
+        # подпись одной фразой без «;»: название — первая часть фразы, вся фраза — описание
+        m = re.match(r"(.{4,50}?)[,.!?:;—–]\s", title + " ")
+        short = m.group(1).strip() if m else title[:40].rsplit(" ", 1)[0] + "…"
+        return short[:120], "", title[:2000], coords
     if len(rest) > 1:
         if re.search(r"\d{1,2}[./]\d{1,2}|\b(январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)", rest[1], re.I) and len(rest[1]) <= 30:
             date = rest[1]
@@ -249,6 +254,7 @@ class Bot:
                 nums.append(float(str(q.get("n", "")).replace(",", ".")))
             except ValueError:
                 pass
+        date = date or time.strftime("%d.%m.%Y", time.gmtime(msg["date"] + 7 * 3600))
         p = {"id": pid, "n": str(int(max(nums + [0])) + 1), "title": title, "date": date, "desc": desc,
              "lat": coords[0] if coords else None, "lon": coords[1] if coords else None,
              "icon": "📍", "show": True, "photos": [], "from_telegram": msg["from"].get("first_name", "")}
@@ -374,9 +380,9 @@ class Bot:
             if (home.get("chat"), home.get("thread")) != here:
                 return  # остальные темы группы бот не трогает
             # в «норе» добавлять может любой участник группы
-        elif uid not in st["allowed"]:
+        elif uid not in st["allowed"] and not G.is_member(uid):
             if msg["chat"]["type"] == "private":
-                self.reply(msg, f"Добавлять места могут только участники проекта. Ваш id: {uid}.\n"
+                self.reply(msg, f"Добавлять места могут участники группы, где живёт крыса. Ваш id: {uid}.\n"
                                 f"Попросите владельца отправить боту: /allow {uid}", button=True)
             return
         if text.startswith("/start") or text.startswith("/help"):
@@ -502,6 +508,30 @@ class Bot:
             else:
                 self.reply(msg, self.HELP)
 
+    def edited(self, m):
+        """Подпись к фото поправили после отправки. Фото уже на сайте — обновляем подпись места;
+        фото раньше не приняли (например, не было подписи) — обрабатываем как новое сообщение."""
+        if "from" not in m or not m.get("caption"):
+            return None
+        big = (m.get("photo") or [{}])[-1] if m.get("photo") else (m.get("document") or {})
+        uniq = big.get("file_unique_id")
+        if not uniq:
+            return None
+        for p in self.places:
+            if any(ph["src"].endswith(f"/tg_{uniq}.jpg") for ph in p.get("photos", [])):
+                if p["id"] == f"tg{m['message_id']}":
+                    title, date, desc, coords = parse_caption(m["caption"])
+                    if title:
+                        p["title"], p["desc"] = title, desc
+                        if date:
+                            p["date"] = date
+                        if coords and p.get("lat") is None:
+                            p["lat"], p["lon"] = coords
+                        self.changed = True
+                        self.reply(m, f"✏️ Подпись обновлена: «{p['title']}».")
+                return None
+        return m
+
     def setup(self):
         """Один раз после подключения: меню команд, кнопка «Карта» (мини-приложение), описание, имя бота на сайте."""
         if self.state.get("setup") == 2:
@@ -553,7 +583,7 @@ class Bot:
             self.setup()
         except Exception as e:
             print("Настройка бота не удалась (повторю в следующий раз):", e)
-        ups = api("getUpdates", offset=self.state.get("offset", 0), timeout=0, allowed_updates=["message"])
+        ups = api("getUpdates", offset=self.state.get("offset", 0), timeout=0, allowed_updates=["message", "edited_message"])
         if not ups:
             print("Новых сообщений нет.")
             self.game.reminders(time.time())
@@ -572,9 +602,16 @@ class Bot:
             m = u.get("message") or {}
             if m.get("media_group_id") and m.get("caption"):
                 group_caps[m["media_group_id"]] = m["caption"]
+        # фото без подписи, которую потом дописали, — ждём исправленную версию, чтобы не просить «подпишите»
+        fixed = {(u["edited_message"]["chat"]["id"], u["edited_message"]["message_id"]) for u in ups
+                 if (u.get("edited_message") or {}).get("caption")}
         for u in ups:
             self.state["offset"] = u["update_id"] + 1
             m = u.get("message")
+            if m and not m.get("caption") and (m["chat"]["id"], m["message_id"]) in fixed:
+                continue
+            if not m and u.get("edited_message"):
+                m = self.edited(u["edited_message"])
             if not m or "from" not in m:
                 continue
             try:

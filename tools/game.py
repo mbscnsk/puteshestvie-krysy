@@ -167,7 +167,8 @@ class Game:
                 res = m.get("status") in ("creator", "administrator", "member", "restricted")
             except Exception:
                 res = False
-        ok[uid] = res
+        if res:
+            ok[uid] = True
         return res
 
     def name(self, msg):
