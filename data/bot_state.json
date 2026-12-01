@@ -1,1 +1,9 @@
-{"offset": 0, "owner": null, "allowed": [], "names": {}, "last": {}, "groups": {}}
+{
+ "offset": 0,
+ "owner": null,
+ "allowed": [],
+ "names": {},
+ "last": {},
+ "groups": {},
+ "setup": 2
+}
