@@ -1,11 +1,12 @@
 {
- "offset": 404451356,
+ "offset": 404451361,
  "owner": "217481",
  "allowed": [
   "217481"
  ],
  "names": {
-  "217481": "Viktor B."
+  "217481": "Viktor B.",
+  "996154114": "VLADLEN"
  },
  "last": {},
  "groups": {},
@@ -13,5 +14,7 @@
  "home": {
   "chat": "-1003265510219",
   "thread": "5050"
- }
+ },
+ "username": "puteshestvie_krysy_nrsk_bot",
+ "main_app": true
 }
