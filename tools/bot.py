@@ -332,10 +332,42 @@ class Bot:
             else:
                 self.reply(msg, self.HELP)
 
+    def setup(self):
+        """Один раз после подключения: меню команд, кнопка «Карта» (мини-приложение), описание, имя бота на сайте."""
+        if self.state.get("setup") == 2:
+            return
+        me = api("getMe")
+        cmds = [{"command": "start", "description": "Как добавить место"}, {"command": "list", "description": "Все места"},
+                {"command": "site", "description": "Открыть карту"}, {"command": "gde", "description": "Где крыса сейчас"}]
+        api("setMyCommands", commands=cmds)
+        api("setMyCommands", commands=cmds + [{"command": "here", "description": "Сделать эту тему «норой» бота (владелец)"}],
+            scope={"type": "all_chat_administrators"})
+        api("setChatMenuButton", menu_button={"type": "web_app", "text": "🗺 Карта", "web_app": {"url": SITE}})
+        api("setMyShortDescription", short_description="🐀 Карта похождений крысы по Норильску. Присылайте фото и геопозицию — место появится на сайте.")
+        api("setMyDescription", description="Я веду карту «Путешествие крысы». Пришлите фото с подписью «Название; дата; описание», "
+                                            "потом геопозицию — и место появится на сайте через 5–15 минут. Кнопка «Карта» внизу открывает сайт.")
+        settings_path = os.path.join(DATA, "settings.json")
+        settings = load(settings_path, {})
+        if settings.get("bot") != me.get("username"):
+            settings["bot"] = me.get("username")
+            save(settings_path, settings)
+            self.changed = True
+        self.state["setup"] = 2
+        print("Бот настроен:", me.get("username"))
+
     def run(self):
+        try:
+            self.setup()
+        except Exception as e:
+            print("Настройка бота не удалась (повторю в следующий раз):", e)
         ups = api("getUpdates", offset=self.state.get("offset", 0), timeout=0, allowed_updates=["message"])
         if not ups:
             print("Новых сообщений нет.")
+            save(STATE, self.state)
+            if self.changed:  # после первой настройки — показать на сайте кнопку «Добавить место»
+                sys.path.insert(0, os.path.join(ROOT, "tools"))
+                import build_site
+                print(build_site.build())
             return
         # подписи альбомов: подпись бывает только у одного фото из альбома
         group_caps = {}
