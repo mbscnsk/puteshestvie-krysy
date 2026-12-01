@@ -54,9 +54,9 @@ a{color:inherit}
 @keyframes kb{to{transform:scale(1.15) translate(-2%,-1%)}}
 .aurora{position:absolute;inset:-20% -10% 30% -10%;filter:blur(60px);opacity:.75;pointer-events:none}
 .aurora i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:float 14s ease-in-out infinite alternate}
-.aurora i:nth-child(1){left:5%;top:20%;width:60%;height:40%;background:#2cf0b0;animation-duration:13s}
-.aurora i:nth-child(2){left:35%;top:5%;width:55%;height:45%;background:#7a5cff;animation-duration:17s;animation-delay:-4s}
-.aurora i:nth-child(3){left:60%;top:30%;width:40%;height:35%;background:#ff4f8b;opacity:.6;animation-duration:19s;animation-delay:-8s}
+.aurora i:nth-child(1){left:5%;top:20%;width:60%;height:40%;background:var(--a1,#2cf0b0);animation-duration:13s}
+.aurora i:nth-child(2){left:35%;top:5%;width:55%;height:45%;background:var(--a2,#7a5cff);animation-duration:17s;animation-delay:-4s}
+.aurora i:nth-child(3){left:60%;top:30%;width:40%;height:35%;background:var(--a3,#ff4f8b);opacity:.6;animation-duration:19s;animation-delay:-8s}
 @keyframes float{0%{transform:translate(0,0) rotate(0) scale(1)}100%{transform:translate(8%,10%) rotate(12deg) scale(1.2)}}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero-in{position:relative;z-index:2;padding-top:96px;padding-bottom:150px;width:100%}
@@ -246,6 +246,97 @@ section{scroll-margin-top:10px}
 footer{padding:40px 0 60px;color:var(--muted);font-size:14px;text-align:center}
 footer .r{font-size:28px;display:block;margin-bottom:6px}
 
+/* ---------- вкладки внизу ---------- */
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:2px;padding:6px;border-radius:22px;
+  background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.22);animation:tbin .7s cubic-bezier(.2,1.2,.3,1) .4s both}
+@keyframes tbin{from{transform:translate(-50%,140%)}}
+.tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:60px;padding:7px 8px 5px;border-radius:16px;text-decoration:none;color:var(--muted);font-size:20px;line-height:1;transition:color .25s,background .3s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tabbar a span{font-size:10.5px;font-weight:700;letter-spacing:.01em}
+.tabbar a.on{color:var(--ink);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.tabbar a.on::after{content:"";position:absolute;bottom:2px;width:16px;height:3px;border-radius:3px;background:var(--accent)}
+.tabbar a:active{transform:scale(.9)}
+@media (max-width:380px){.tabbar a{min-width:52px;padding:7px 4px 5px}}
+body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50%,160%);transition:transform .3s}
+/* ---------- история ---------- */
+.hist{margin-top:48px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.hist summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:16px 18px;font:700 17px ui-rounded,"SF Pro Rounded",-apple-system,sans-serif}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary small{color:var(--muted);font:500 13px -apple-system,sans-serif;margin-left:auto}
+.hist summary::after{content:"▾";color:var(--accent);transition:transform .3s}
+.hist[open] summary::after{transform:rotate(180deg)}
+.hist ol{list-style:none;margin:0;padding:0 10px 10px;max-height:420px;overflow:auto}
+.hist li{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:12px;font-size:13.5px;line-height:1.35;animation:hin .4s both}
+.hist li:nth-child(odd){background:var(--bg2)}
+.hist li i{font-style:normal;font-size:17px;flex:none}
+.hist li b{font-weight:700}
+.hist li time{margin-left:auto;flex:none;color:var(--muted);font-size:12px;padding-left:8px;white-space:nowrap}
+.hist li[data-i]{cursor:pointer}
+@keyframes hin{from{opacity:0;transform:translateY(6px)}}
+/* ---------- праздничная плашка ---------- */
+.fest{display:inline-flex;align-items:center;gap:8px;margin:0 0 0 8px;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 40%,transparent);animation:festp 2.4s ease-in-out infinite}
+@keyframes festp{50%{transform:scale(1.04)}}
+@media (max-width:600px){.fest{margin:10px 0 0}}
+/* ---------- игра «Прятки с крысой» ---------- */
+.game-wrap{margin-top:22px}
+.game{position:relative;border-radius:24px;padding:2px;overflow:hidden;isolation:isolate;box-shadow:var(--shadow)}
+.game::before{content:"";position:absolute;inset:-60%;z-index:-2;background:conic-gradient(from 0deg,var(--accent),var(--accent2),var(--teal),#ffd36e,var(--accent));animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.game-in{position:relative;border-radius:22px;background:var(--card);padding:18px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.game-in::after{content:"";position:absolute;inset:0;border-radius:22px;pointer-events:none;
+  background:radial-gradient(80% 120% at 0% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),radial-gradient(70% 120% at 100% 100%,color-mix(in srgb,var(--accent2) 12%,transparent),transparent 60%)}
+.g-stage{position:relative;width:74px;height:74px;flex:none}
+.g-box{position:absolute;inset:auto 0 0 0;height:44px;display:grid;place-items:center;font-size:44px;line-height:1;z-index:2}
+.g-rat{position:absolute;left:50%;bottom:22px;font-size:40px;transform:translateX(-50%);z-index:1;transition:transform .5s}
+.game.hidden .g-rat{animation:peek 3.2s ease-in-out infinite}
+@keyframes peek{0%,55%,100%{transform:translate(-50%,30px)}65%,85%{transform:translate(-50%,0) rotate(-8deg)}75%{transform:translate(-50%,-2px) rotate(8deg)}}
+.game.free .g-box{display:none}
+.game.free .g-rat{bottom:8px;font-size:48px;animation:dance 1.4s ease-in-out infinite}
+@keyframes dance{0%,100%{transform:translateX(-50%) rotate(-8deg) scaleX(-1)}50%{transform:translateX(-50%) translateY(-6px) rotate(8deg) scaleX(-1)}}
+.g-txt{position:relative;z-index:1;min-width:0}
+.g-kicker{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.g-txt h3{margin:2px 0 2px;font-size:22px;line-height:1.15;letter-spacing:-.01em}
+.g-txt p{margin:0;color:var(--muted);font-size:14px}
+.g-timer{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink)}
+.g-btns{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+.btn-game{border:0;border-radius:16px;padding:13px 18px;font-weight:800;font-size:15px;color:#fff;white-space:nowrap;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 40%,transparent);
+  transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.btn-game::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);animation:shine2 3.2s ease-in-out infinite}
+@keyframes shine2{0%,60%{left:-70%}100%{left:140%}}
+.btn-game:hover{transform:translateY(-2px) scale(1.03)}.btn-game:active{transform:scale(.96)}
+.btn-game.found{background:linear-gradient(135deg,#13b38b,#3fb6ff)}
+.g-last{position:relative;z-index:1;grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:13px;color:var(--muted);cursor:pointer}
+.g-last img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}
+.g-last b{color:var(--ink)}
+@media (max-width:600px){.game-in{grid-template-columns:auto 1fr;padding:16px}.g-btns{grid-column:1/-1}.btn-game{width:100%}.g-txt h3{font-size:19px}}
+/* летопись */
+.chron{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ch{position:relative;display:flex;gap:12px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.ch:hover{transform:translateY(-3px) rotate(-.4deg)}
+.ch .ph{flex:none;width:72px;height:72px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,var(--bg2)),color-mix(in srgb,var(--teal) 20%,var(--bg2)));display:grid;place-items:center;font-size:30px}
+.ch .ph img{width:100%;height:100%;object-fit:cover}
+.ch .r{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.ch q{display:block;font-weight:700;margin:2px 0 4px;line-height:1.25;quotes:"«" "»"}
+.ch small{color:var(--muted);font-size:12px;line-height:1.35;display:block}
+/* окно подтверждения */
+.sheet{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,14,.0);pointer-events:none;transition:background .3s}
+.sheet.open{background:rgba(5,6,14,.55);pointer-events:auto;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sheet-card{width:min(520px,100%);margin:0 10px 10px;border-radius:28px;background:var(--card);padding:26px 22px 20px;text-align:center;box-shadow:0 -10px 60px rgba(0,0,0,.35);
+  transform:translateY(110%);transition:transform .5s cubic-bezier(.2,1.2,.3,1)}
+.sheet.open .sheet-card{transform:none}
+.sheet-emoji{font-size:64px;line-height:1;display:inline-block;animation:wob 1.6s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
+.sheet-card h3{margin:10px 0 6px;font-size:24px}
+.sheet-card p{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.45}
+.sheet-card ul{text-align:left;margin:-6px 0 18px;padding-left:20px;color:var(--ink);font-size:14px;line-height:1.5}
+.sheet-btns{display:grid;gap:8px}
+.sheet-btns .ok{border:0;border-radius:16px;padding:15px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 40%,transparent)}
+.sheet-btns .ok.found{background:linear-gradient(135deg,#13b38b,#3fb6ff)}
+.sheet-btns .no{border:0;border-radius:16px;padding:13px;font-weight:700;background:var(--bg2);color:var(--muted)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:130}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .card{opacity:1;transform:none}
@@ -275,6 +366,16 @@ footer .r{font-size:28px;display:block;margin-bottom:6px}
 </header>
 
 <div class="wrap stats"><div class="stats-in" id="stats"></div></div>
+<div class="wrap game-wrap" id="gameWrap" hidden>
+  <div class="game" id="game">
+    <div class="game-in">
+      <div class="g-stage" aria-hidden="true"><div class="g-rat">🐀</div><div class="g-box">📦</div></div>
+      <div class="g-txt"><div class="g-kicker" id="gKicker">Прятки с крысой</div><h3 id="gTitle"></h3><p id="gSub"></p></div>
+      <div class="g-btns" id="gBtns"></div>
+      <div class="g-last" id="gLast" hidden></div>
+    </div>
+  </div>
+</div>
 
 <main class="wrap">
   <section id="route">
@@ -312,6 +413,15 @@ footer .r{font-size:28px;display:block;margin-bottom:6px}
     <div id="gallery"></div>
   </section>
 
+  <section id="chron-sec" hidden>
+    <div class="sec-head"><div><h2>Летопись пряток</h2><p id="chronSub"></p></div></div>
+    <div class="chron" id="chron"></div>
+  </section>
+
+  <section id="history-sec" hidden>
+    <details class="hist" id="hist"><summary><span>📜 История</span><small id="histCount"></small></summary><ol id="histList"></ol></details>
+  </section>
+
   <details class="howto" id="howto">
     <summary>Как добавить новое место</summary>
     <ol>
@@ -326,6 +436,11 @@ footer .r{font-size:28px;display:block;margin-bottom:6px}
 </main>
 <footer class="wrap"><span class="r">🐀</span><span id="foot"></span></footer>
 
+<nav class="tabbar" id="tabbar" aria-label="Разделы">
+  <a href="#top" data-t="top">🏠<span>Главная</span></a><a href="#route" data-t="route">🗺<span>Карта</span></a><a href="#gameWrap" data-t="gameWrap" hidden>🐀<span>Прятки</span></a><a href="#gallery-sec" data-t="gallery-sec">📸<span>Фото</span></a><a href="#history-sec" data-t="history-sec" hidden>📜<span>История</span></a>
+</nav>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-card" id="sheetCard"></div></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото">
   <button class="x" id="lbX" aria-label="Закрыть">✕</button>
   <button class="pv" id="lbP" aria-label="Предыдущее">‹</button>
@@ -334,7 +449,7 @@ footer .r{font-size:28px;display:block;margin-bottom:6px}
   <button class="nx" id="lbN" aria-label="Следующее">›</button>
 </div>
 
-<script>const DATA = {"site": {"title": "Путешествие крысы", "subtitle": "Норильск · Талнах", "lead": "Хроника похождений по Норильску и Талнаху: офис, цеха, квартиры друзей, трейл на 30 км и кальян у зумерши.", "footer": "Карта мест — Дамир Нуриев (Google Планета Земля, 01.12.2026)", "bot": "puteshestvie_krysy_nrsk_bot"}, "places": [{"n": "1", "title": "Офис ДИ", "date": "", "desc": "", "icon": "🏢", "lat": 69.34257777777778, "lon": 88.21225833333334, "photos": [], "area": "Норильск"}, {"n": "2", "title": "Цех РТИ", "date": "", "desc": "", "icon": "🏭", "lat": 69.32231666666667, "lon": 88.21349722222223, "photos": [], "area": "Норильск"}, {"n": "3", "title": "НОФ", "date": "", "desc": "", "icon": "⚙️", "lat": 69.31074722222222, "lon": 88.17812222222223, "photos": [], "area": "Норильск"}, {"n": "4", "title": "Квартира обогатителя", "date": "", "desc": "", "icon": "🏠", "lat": 69.34711944444444, "lon": 88.20340833333334, "photos": [], "area": "Норильск"}, {"n": "5", "title": "Встреча КНВР", "date": "", "desc": "", "icon": "🤝", "lat": 69.3435361111111, "lon": 88.21099722222222, "photos": [], "area": "Норильск"}, {"n": "6", "title": "Квартира Юрки", "date": "", "desc": "", "icon": "🏡", "lat": 69.348625, "lon": 88.1837, "photos": [], "area": "Норильск"}, {"n": "7", "title": "Квартира Димки", "date": "", "desc": "", "icon": "🛋️", "lat": 69.355825, "lon": 88.1802888888889, "photos": [], "area": "Норильск"}, {"n": "8", "title": "Смотрела ДНС из капюшона", "date": "", "desc": "", "icon": "👀", "lat": 69.35324999999999, "lon": 88.19415833333333, "photos": [], "area": "Норильск"}, {"n": "9", "title": "Квартира Яна", "date": "", "desc": "", "icon": "🏘️", "lat": 69.48281111111112, "lon": 88.38869166666667, "photos": [], "area": "Талнах"}, {"n": "10", "title": "Бегала трейл 30 км", "date": "", "desc": "", "icon": "🏃‍♀️", "lat": 69.47830833333333, "lon": 88.68259166666667, "photos": [], "area": "Талнах"}, {"n": "11", "title": "Квартира Семёна", "date": "", "desc": "", "icon": "🚪", "lat": 69.35373333333332, "lon": 88.207725, "photos": [], "area": "Норильск"}, {"n": "12", "title": "Напугала вахтёршу", "date": "", "desc": "", "icon": "😱", "lat": 69.339975, "lon": 88.21027777777778, "photos": [], "area": "Норильск"}, {"n": "13", "title": "Принимала квартиру", "date": "", "desc": "", "icon": "🔑", "lat": 69.35134444444444, "lon": 88.16652777777779, "photos": [], "area": "Норильск"}, {"n": "14", "title": "Курила кальян в квартире зумерши", "date": "", "desc": "", "icon": "💨", "lat": 69.36213055555555, "lon": 88.184875, "photos": [], "area": "Норильск"}, {"n": "15", "title": "Провела ночь с Ильёй", "date": "", "desc": "", "icon": "🌙", "lat": 69.35088611111111, "lon": 88.20975, "photos": [], "area": "Норильск"}], "labels": [{"title": "Норильск", "lat": 69.349, "lon": 88.201}, {"title": "Талнах", "lat": 69.49, "lon": 88.4}], "cover": null, "built": "01.12.2026 14:30"};</script>
+<script>const DATA = {"site": {"title": "Путешествие крысы", "subtitle": "Норильск · Талнах", "lead": "Хроника похождений по Норильску и Талнаху: офис, цеха, квартиры друзей, трейл на 30 км и кальян у зумерши.", "footer": "Карта мест — Дамир Нуриев (Google Планета Земля, 01.12.2026)", "bot": "puteshestvie_krysy_nrsk_bot"}, "places": [{"id": "p2299d2", "n": "1", "title": "Офис ДИ", "date": "", "desc": "", "icon": "🏢", "lat": 69.34257777777778, "lon": 88.21225833333334, "photos": [], "area": "Норильск"}, {"id": "p4af74b", "n": "2", "title": "Цех РТИ", "date": "", "desc": "", "icon": "🏭", "lat": 69.32231666666667, "lon": 88.21349722222223, "photos": [], "area": "Норильск"}, {"id": "pa6c293", "n": "3", "title": "НОФ", "date": "", "desc": "", "icon": "⚙️", "lat": 69.31074722222222, "lon": 88.17812222222223, "photos": [], "area": "Норильск"}, {"id": "pb1bf59", "n": "4", "title": "Квартира обогатителя", "date": "", "desc": "", "icon": "🏠", "lat": 69.34711944444444, "lon": 88.20340833333334, "photos": [], "area": "Норильск"}, {"id": "pfa047b", "n": "5", "title": "Встреча КНВР", "date": "", "desc": "", "icon": "🤝", "lat": 69.3435361111111, "lon": 88.21099722222222, "photos": [], "area": "Норильск"}, {"id": "pc71f1a", "n": "6", "title": "Квартира Юрки", "date": "", "desc": "", "icon": "🏡", "lat": 69.348625, "lon": 88.1837, "photos": [], "area": "Норильск"}, {"id": "ped6b1f", "n": "7", "title": "Квартира Димки", "date": "", "desc": "", "icon": "🛋️", "lat": 69.355825, "lon": 88.1802888888889, "photos": [], "area": "Норильск"}, {"id": "p7b80e5", "n": "8", "title": "Смотрела ДНС из капюшона", "date": "", "desc": "", "icon": "👀", "lat": 69.35324999999999, "lon": 88.19415833333333, "photos": [], "area": "Норильск"}, {"id": "p43e9ff", "n": "9", "title": "Квартира Яна", "date": "", "desc": "", "icon": "🏘️", "lat": 69.48281111111112, "lon": 88.38869166666667, "photos": [], "area": "Талнах"}, {"id": "pe6dd73", "n": "10", "title": "Бегала трейл 30 км", "date": "", "desc": "", "icon": "🏃‍♀️", "lat": 69.47830833333333, "lon": 88.68259166666667, "photos": [], "area": "Талнах"}, {"id": "p31790e", "n": "11", "title": "Квартира Семёна", "date": "", "desc": "", "icon": "🚪", "lat": 69.35373333333332, "lon": 88.207725, "photos": [], "area": "Норильск"}, {"id": "p613da9", "n": "12", "title": "Напугала вахтёршу", "date": "", "desc": "", "icon": "😱", "lat": 69.339975, "lon": 88.21027777777778, "photos": [], "area": "Норильск"}, {"id": "p01a7a6", "n": "13", "title": "Принимала квартиру", "date": "", "desc": "", "icon": "🔑", "lat": 69.35134444444444, "lon": 88.16652777777779, "photos": [], "area": "Норильск"}, {"id": "p088e44", "n": "14", "title": "Курила кальян в квартире зумерши", "date": "", "desc": "", "icon": "💨", "lat": 69.36213055555555, "lon": 88.184875, "photos": [], "area": "Норильск"}, {"id": "paeef68", "n": "15", "title": "Провела ночь с Ильёй", "date": "", "desc": "", "icon": "🌙", "lat": 69.35088611111111, "lon": 88.20975, "photos": [], "area": "Норильск"}], "labels": [{"title": "Норильск", "lat": 69.349, "lon": 88.201}, {"title": "Талнах", "lat": 69.49, "lon": 88.4}], "cover": null, "game": null, "history": [], "built": "01.12.2026 14:52"};</script>
 <script>
 (function(){
 "use strict";
@@ -366,10 +481,44 @@ function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;
 const fmtKm=v=>v<10?v.toFixed(1).replace('.',','):Math.round(v).toLocaleString('ru-RU');
 
 /* ---------- обложка ---------- */
+/* ---------- тема по сезону и праздникам (время Норильска) ---------- */
+const NOW=new Date(Date.now()+(7*60+new Date().getTimezoneOffset())*60000);
+function pickTheme(d){
+  const m=d.getMonth()+1, day=d.getDate(), md=m*100+day;
+  const third=(y)=>{const f=new Date(y,6,1);const first=1+((7-f.getDay())%7);return first+14}; /* 3-е воскресенье июля — День металлурга */
+  const met=third(d.getFullYear());
+  const T={
+    birthday:{badge:'🎂 5 февраля — день рождения Департамента инноваций!',ac:'#ff5fa2',ac2:'#ffb84d',a:['#ff5fa2','#ffd36e','#8f84ff'],fx:['🎈','🎉','🎂','✨','🥳'],rat:'🐀🎂',party:1},
+    newyear:{badge:'🎄 С Новым годом! Крыса в колпаке и с мандаринами',ac:'#e63946',ac2:'#2a9d8f',a:['#2cf0b0','#ffd36e','#e63946'],fx:['❄','❄','❄','✨','🎄'],rat:'🐀🎅'},
+    feb23:{badge:'🎖 С 23 Февраля!',ac:'#3d8361',ac2:'#c9a227',a:['#3d8361','#c9a227','#7a5cff'],fx:['⭐','❄','❄'],rat:'🐀🎖'},
+    mar8:{badge:'🌷 С 8 Марта!',ac:'#ff6fa5',ac2:'#b388ff',a:['#ff9ec7','#b388ff','#7cf0c8'],fx:['🌷','🌸','💐','✨'],rat:'🐀🌷'},
+    metal:{badge:'🔥 С Днём металлурга!',ac:'#ff7a1a',ac2:'#5c7cfa',a:['#ff7a1a','#ffd36e','#5c7cfa'],fx:['✨','🔥','⚙️'],rat:'🐀⚒'},
+    halloween:{badge:'🎃 Хеллоуин: крыса прячется особенно жутко',ac:'#ff7a00',ac2:'#8e44ad',a:['#ff7a00','#8e44ad','#2cf0b0'],fx:['🎃','🦇','👻','🍂'],rat:'🐀🎃'},
+    winter:{ac:null,ac2:null,a:null,fx:'snow',rat:'🐀'},
+    spring:{ac:'#ff6f91',ac2:'#4cc38a',a:['#7cf0c8','#ffb3d1','#a0e7ff'],fx:['🌸','✿','🌱'],rat:'🐀🌱'},
+    summer:{badge:'☀️ Полярный день — крыса не спит круглые сутки',ac:'#ff9f1c',ac2:'#2ec4b6',a:['#ffd36e','#2ec4b6','#ff9f1c'],fx:['✨','🌼','☀️'],rat:'🐀🕶'},
+    autumn:{ac:'#e76f51',ac2:'#8f84ff',a:['#e9c46a','#e76f51','#8f84ff'],fx:['🍂','🍁','🍂'],rat:'🐀🍂'}};
+  let k;
+  if(md>=203&&md<=207)k='birthday';
+  else if(md>=1220||md<=110)k='newyear';
+  else if(md>=221&&md<=223)k='feb23';
+  else if(md>=306&&md<=308)k='mar8';
+  else if(m===7&&Math.abs(day-met)<=2)k='metal';
+  else if(md>=1028&&md<=1031)k='halloween';
+  else if(m===12||m<=2)k='winter';else if(m<=5)k='spring';else if(m<=8)k='summer';else k='autumn';
+  const q=(location.search.match(/[?&]theme=(\w+)/)||[])[1]; if(q&&T[q])k=q;   /* предпросмотр: ?theme=birthday */
+  return Object.assign({id:k},T[k]);
+}
+const TH=pickTheme(NOW);
+(function(){const r=document.documentElement.style;document.documentElement.classList.add('th-'+TH.id);
+  if(TH.ac){r.setProperty('--accent',TH.ac);r.setProperty('--accent2',TH.ac2)}
+  if(TH.a){r.setProperty('--a1',TH.a[0]);r.setProperty('--a2',TH.a[1]);r.setProperty('--a3',TH.a[2])}})();
 document.title=S.title;
 const words=S.title.trim().split(/\s+/); const lastWord=words.pop();
 $('#heroTitle').innerHTML=(words.length?esc(words.join(' '))+'<br>':'')+'<span>'+esc(lastWord)+'</span>';
 $('#kicker').textContent='📍 '+(S.subtitle||areas.join(' · '));
+if(TH.badge){const b=document.createElement('span');b.className='fest';b.textContent=TH.badge;$('#kicker').after(b)}
+document.querySelectorAll('.trail .rat span, footer .r').forEach(e=>e.textContent=TH.rat||'🐀');
 $('#heroLead').textContent=S.lead||'';
 if(S.bot){const a=document.createElement('a');a.className='btn btn-ghost';a.href='https://t.me/'+encodeURIComponent(S.bot);a.target='_blank';a.rel='noopener';a.textContent='➕ Добавить место';document.querySelector('.hero .btns').appendChild(a);
   const B='<a href="https://t.me/'+esc(S.bot)+'" target="_blank" rel="noopener"><code>@'+esc(S.bot)+'</code></a>';
@@ -394,9 +543,15 @@ $('#foot').innerHTML=esc(S.footer||'')+(S.footer?'<br>':'')+'Сайт собра
 
 /* ---------- снег ---------- */
 (function(){const c=$('#snow'),x=c.getContext('2d');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let w,h,f=[];
- function rs(){w=c.width=c.offsetWidth*devicePixelRatio;h=c.height=c.offsetHeight*devicePixelRatio;f=Array.from({length:Math.round(w*h/14000/devicePixelRatio)},()=>({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.8+.4)*devicePixelRatio,s:Math.random()*.6+.25,d:Math.random()*Math.PI*2}))}
+ const emo=Array.isArray(TH.fx)?TH.fx:null, D=devicePixelRatio;
+ function rs(){w=c.width=c.offsetWidth*D;h=c.height=c.offsetHeight*D;const n=Math.round(w*h/(emo?52000:14000)/D);
+   f=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:(Math.random()*1.8+.4)*D,s:(emo?Math.random()*.5+.35:Math.random()*.6+.25),d:Math.random()*Math.PI*2,
+     e:emo?emo[Math.floor(Math.random()*emo.length)]:null,z:(12+Math.random()*12)*D,rot:Math.random()*6,vr:(Math.random()-.5)*.02}))}
  rs();addEventListener('resize',rs);let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(c);
- (function t(){if(vis){x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.8)';for(const p of f){p.y+=p.s*devicePixelRatio;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>h){p.y=-5;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}}requestAnimationFrame(t)})();})();
+ (function t(){if(vis){x.clearRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.8)';
+   for(const p of f){p.y+=p.s*D;p.d+=.01;p.x+=Math.sin(p.d)*(emo?.8:.4);if(p.y>h+30){p.y=-30;p.x=Math.random()*w}
+     if(p.e){p.rot+=p.vr;x.save();x.globalAlpha=.85;x.translate(p.x,p.y);x.rotate(p.rot);x.font=p.z+'px serif';x.fillText(p.e,0,0);x.restore()}
+     else{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}}}requestAnimationFrame(t)})();})();
 
 /* ---------- карточки ---------- */
 const tl=$('#timeline');
@@ -625,6 +780,95 @@ $('#heroPlay').onclick=()=>{$('#route').scrollIntoView({behavior:'smooth'});setT
 const io2=new IntersectionObserver(es=>{if(innerWidth<=900||rat.on)return;es.forEach(e=>{if(e.isIntersecting){const i=+e.target.dataset.i;if(i!==active)select(i)}})},{rootMargin:'-45% 0px -45% 0px'});
 document.querySelectorAll('.place').forEach(el=>io2.observe(el));
 
+
+/* ================= игра «Прятки с крысой» ================= */
+(function(){
+  const G=DATA.game; if(!G||!S.bot)return;
+  const TG=()=>window.Telegram&&window.Telegram.WebApp;
+  const haptic=t=>{try{TG().HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
+  const hidden=G.status==='hidden';
+  $('#gameWrap').hidden=false;
+  const game=$('#game'); game.classList.add(hidden?'hidden':'free');
+  $('#gKicker').textContent='Прятки с крысой'+(G.round?' · раунд '+(G.round+(hidden?1:0)):'');
+  $('#gTitle').textContent=hidden?'Крыса спрятана! 🔎':'Крыса на свободе 🐀';
+  function dur(sec){sec=Math.max(0,Math.floor(sec));const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),s=sec%60,p=n=>String(n).padStart(2,'0');return (d?d+' '+plural(d,'день','дня','дней')+' ':'')+p(h)+':'+p(m)+':'+p(s)}
+  function human(sec){const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.max(1,Math.floor(sec%3600/60));
+    return d?d+' '+plural(d,'день','дня','дней')+(h?' '+h+' ч':''):h?h+' ч'+(m?' '+m+' мин':''):m+' мин'}
+  if(hidden&&G.hidden_at){$('#gSub').innerHTML='Прячется уже <span class="g-timer" id="gTimer"></span>. Кто прятал — секрет!';
+    const t=()=>{const el=$('#gTimer');if(el)el.textContent=dur(Date.now()/1000-G.hidden_at)};t();setInterval(t,1000)}
+  else $('#gSub').textContent=G.found_at?'Её недавно нашли — пора спрятать снова!':'Спрячьте её где-нибудь — и пусть другие ищут.';
+  $('#gBtns').innerHTML=hidden?'<button class="btn-game found" data-k="found">🎉 Я нашёл!</button>':'<button class="btn-game" data-k="hide">🙈 Я спрятал</button>';
+  const rounds=(G.rounds||[]).slice().reverse();
+  const pi=id=>P.findIndex(p=>p.id===id);
+  if(rounds.length){const r=rounds[0],i=pi(r.place),ph=i>=0&&P[i].photos[0];const L=$('#gLast');L.hidden=false;
+    L.innerHTML=(ph?'<img src="'+ph.src+'" alt="">':'<span style="font-size:26px">🎉</span>')+'<div>Последняя находка'+(r.caption?': <b>«'+esc(r.caption)+'»</b>':'')+'<br>нашёл(ла) '+esc(r.finder)+', прятал(а) '+esc(r.hidden_name)+'</div>';
+    L.onclick=()=>{if(i>=0){$('#route').scrollIntoView({behavior:'smooth'});setTimeout(()=>select(i,{fly:true}),500)}}}
+  /* летопись */
+  if(rounds.length){$('#chron-sec').hidden=false;$('#chronSub').textContent=rounds.length+' '+plural(rounds.length,'раунд','раунда','раундов')+' пряток';
+    $('#chron').innerHTML=rounds.map(r=>{const i=pi(r.place),ph=i>=0&&P[i].photos[0];const took=r.found_at&&r.hidden_at?human(r.found_at-r.hidden_at):'';
+      return '<div class="ch" data-i="'+i+'"><div class="ph">'+(ph?'<img loading="lazy" src="'+ph.src+'" alt="">':'🐀')+'</div><div><div class="r">Раунд '+r.round+(i>=0&&P[i].date?' · '+esc(P[i].date):'')+'</div>'+
+        (r.caption?'<q>'+esc(r.caption)+'</q>':'<q>Крыса найдена!</q>')+'<small>🙈 '+esc(r.hidden_name)+' → 🎉 '+esc(r.finder)+(took?'<br>⏱ искали '+took:'')+'</small></div></div>'}).join('');
+    $('#chron').addEventListener('click',e=>{const c=e.target.closest('.ch');if(c&&+c.dataset.i>=0){$('#route').scrollIntoView({behavior:'smooth'});setTimeout(()=>select(+c.dataset.i,{fly:true}),500)}});
+    io.observe($('#chron-sec .sec-head'))}
+  /* окно подтверждения */
+  const sheet=$('#sheet'),card=$('#sheetCard');
+  const TXT={
+    hide:{e:'🙈',h:'Точно спрятал крысу?',p:'В чат придёт загадочное объявление, а кто прятал — останется секретом до находки.',ul:['Нажми «Да» — откроется бот.','В боте нажми «Запустить» (Start) — и готово.'],ok:'✅ Да, спрятал!',cls:''},
+    found:{e:'🎉',h:'Точно нашёл крысу?',p:'Подтверди — откроется бот. Пришли ему:',ul:['📸 фото крысы с весёлой подписью;','📍 где нашёл: 📎 → Геопозиция, или ссылку из Яндекс/Google Карт, или отправь фото файлом — точка возьмётся из фото.'],ok:'✅ Да, нашёл!',cls:'found'},
+    nohide:{e:'🤷',h:'Крысу никто не прятал',p:'Сейчас искать некого. Может, спрячешь её сам?',ul:[],ok:'🙈 Я спрятал',cls:'',next:'hide'},
+    nofound:{e:'🔎',h:'Крыса уже спрятана',p:'Сначала её нужно найти! Если нашёл — жми «Я нашёл».',ul:[],ok:'🎉 Я нашёл',cls:'found',next:'found'}};
+  function open(k){
+    if(k==='hide'&&hidden)k='nofound'; if(k==='found'&&!hidden)k='nohide';
+    const t=TXT[k];haptic('light');
+    card.innerHTML='<div class="sheet-emoji">'+t.e+'</div><h3>'+t.h+'</h3><p>'+t.p+'</p>'+(t.ul.length?'<ul>'+t.ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+
+      '<div class="sheet-btns"><button class="ok '+t.cls+'">'+t.ok+'</button><button class="no">Отмена</button></div>';
+    sheet.classList.add('open');
+    card.querySelector('.no').onclick=close;
+    card.querySelector('.ok').onclick=()=>{if(t.next){open(t.next);return}
+      haptic('heavy');confetti(k==='found'?['🎉','🧀','🐀','✨']:['🙈','🐀','🤫','📦']);
+      const url='https://t.me/'+S.bot+'?start='+k;
+      setTimeout(()=>{close();try{if(TG()&&TG().openTelegramLink){TG().openTelegramLink(url);return}}catch(e){}window.open(url,'_blank')},650)};
+  }
+  function close(){sheet.classList.remove('open')}
+  sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  $('#gBtns').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)open(b.dataset.k)});
+  /* конфетти из эмодзи */
+  function confetti(set){const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;
+    const ps=Array.from({length:46},()=>({x:c.width/2,y:c.height*.75,vx:(Math.random()-.5)*16*devicePixelRatio,vy:(-Math.random()*16-8)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.3,e:set[Math.floor(Math.random()*set.length)],s:(18+Math.random()*16)*devicePixelRatio}));
+    const t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.45*devicePixelRatio;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.font=p.s+'px serif';x.fillText(p.e,0,0);x.restore()});
+      if(t-t0<1800)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}
+  /* кнопка из чата: t.me/бот?startapp=hide|found → сразу нужное окно */
+  const m=(location.hash+location.search).match(/tgWebAppStartParam=(hide|found)/);
+  if(m)setTimeout(()=>open(m[1]),600);
+  else{const w=()=>{try{const sp=TG()&&TG().initDataUnsafe&&TG().initDataUnsafe.start_param;if(sp==='hide'||sp==='found')open(sp)}catch(e){}};setTimeout(w,1200)}
+})();
+
+/* ---------- история ---------- */
+(function(){const Hs=(DATA.history||[]).slice().reverse();if(!Hs.length)return;
+  $('#history-sec').hidden=false;document.querySelector('[data-t="history-sec"]').hidden=false;
+  $('#histCount').textContent=Hs.length+' '+plural(Hs.length,'событие','события','событий');
+  const ago=t=>{const s=Date.now()/1000-t;if(s<3600)return Math.max(1,Math.round(s/60))+' мин';if(s<86400)return Math.round(s/3600)+' ч';if(s<172800)return 'вчера';
+    const d=new Date(t*1000);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')};
+  $('#histList').innerHTML=Hs.slice(0,60).map((h,k)=>{const i=h.place?P.findIndex(p=>p.id===h.place):-1;
+    return '<li style="animation-delay:'+Math.min(k,12)*30+'ms"'+(i>=0?' data-i="'+i+'"':'')+'><i>'+esc(h.icon||'•')+'</i><span>'+(h.who?'<b>'+esc(h.who)+'</b> ':'')+esc(h.text)+(h.n>1?' ×'+h.n:'')+'</span><time>'+ago(h.t)+'</time></li>'}).join('');
+  $('#histList').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li){$('#route').scrollIntoView({behavior:'smooth'});setTimeout(()=>select(+li.dataset.i,{fly:true}),500)}});
+})();
+/* ---------- вкладки ---------- */
+(function(){const tb=$('#tabbar');if(DATA.game&&S.bot)tb.querySelector('[data-t="gameWrap"]').hidden=false;
+  const links=[...tb.querySelectorAll('a')].filter(a=>!a.hidden);
+  tb.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const el=document.getElementById(a.dataset.t);
+    if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(a.dataset.t==='history-sec')$('#hist').open=true;set(a.dataset.t);lock=Date.now()}
+    try{window.Telegram.WebApp.HapticFeedback.selectionChanged()}catch(_){}});
+  let lock=0;const set=id=>links.forEach(a=>a.classList.toggle('on',a.dataset.t===id));set('top');
+  const o=new IntersectionObserver(es=>{if(Date.now()-lock<900)return;es.forEach(e=>{if(e.isIntersecting)set(e.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
+  links.forEach(a=>{const el=document.getElementById(a.dataset.t);if(el)o.observe(el)});
+})();
+/* день рождения ДИ — конфетти при открытии */
+if(TH.party)setTimeout(()=>{try{const c=$('#confetti');if(!c)return;const x=c.getContext('2d');c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;
+  const ps=Array.from({length:60},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.5,vy:(2+Math.random()*3)*devicePixelRatio,vx:(Math.random()-.5)*2,r:Math.random()*6,e:TH.fx[Math.floor(Math.random()*TH.fx.length)],s:(18+Math.random()*14)*devicePixelRatio}));
+  const t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.03;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.font=p.s+'px serif';x.fillText(p.e,0,0);x.restore()});
+    if(t-t0<3500)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})(t0)}catch(e){}},900);
 window.__map={refreshTiles(){lastStyle='';render()}};
 /* пока карту не трогали — при смене размера окна снова показываем весь маршрут */
 let touched=false; ['pointerdown','wheel'].forEach(ev=>mapEl.addEventListener(ev,e=>{if(!e.target.closest('.layers'))touched=true},{passive:true}));
@@ -637,4 +881,4 @@ setView(fitAll()||{x:proj(69.35,88.2).x,y:proj(69.35,88.2).y,z:11});
 </script>
 </body>
 </html>
-<!--v:165b03f0d8f61bc2-->
+<!--v:5ae2f6c2114024f4-->
