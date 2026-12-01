@@ -190,5 +190,24 @@
   "icon": "🌙",
   "show": true,
   "photos": []
+ },
+ {
+  "id": "tg7",
+  "n": "16",
+  "title": "Купила молок с соком в зелёной линии.",
+  "date": "01.12.2026",
+  "desc": "",
+  "lat": null,
+  "lon": null,
+  "icon": "📍",
+  "show": true,
+  "photos": [
+   {
+    "src": "photos/tg7/tg_AQAD9iBrG1uPeEh8.jpg",
+    "w": 1200,
+    "h": 1600
+   }
+  ],
+  "from_telegram": "Дамир"
  }
 ]

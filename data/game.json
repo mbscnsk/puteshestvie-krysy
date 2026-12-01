@@ -4,5 +4,12 @@
  "found_at": null,
  "found_name": null,
  "round": 0,
- "rounds": []
+ "rounds": [],
+ "stats": {
+  "total": 0,
+  "hiders": [],
+  "finders": [],
+  "fastest": null,
+  "longest": null
+ }
 }
