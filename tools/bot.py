@@ -342,6 +342,10 @@ class Bot:
         api("setMyCommands", commands=cmds)
         api("setMyCommands", commands=cmds + [{"command": "here", "description": "Сделать эту тему «норой» бота (владелец)"}],
             scope={"type": "all_chat_administrators"})
+        try:
+            api("setMyName", name="Путешествие крысы")  # красивое имя, даже если в BotFather ввели латиницей
+        except Exception as e:
+            print("Имя не сменилось:", e)
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "🗺 Карта", "web_app": {"url": SITE}})
         api("setMyShortDescription", short_description="🐀 Карта похождений крысы по Норильску. Присылайте фото и геопозицию — место появится на сайте.")
         api("setMyDescription", description="Я веду карту «Путешествие крысы». Пришлите фото с подписью «Название; дата; описание», "
