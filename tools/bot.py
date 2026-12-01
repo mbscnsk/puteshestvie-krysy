@@ -177,6 +177,49 @@ def coords_from_text(text):
     return None
 
 
+MONTHS = ["январ", "феврал", "март", "апрел", "ма", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"]
+DATE_KB = {"keyboard": [[{"text": "Сегодня"}, {"text": "Вчера"}], [{"text": "Не помню"}]],
+           "one_time_keyboard": True, "resize_keyboard": True, "selective": True,
+           "input_field_placeholder": "Дата, например 28.11.2026"}
+
+
+def parse_date(text, ts):
+    """Ответ на «Когда это было?» → «ДД.ММ.ГГГГ»; «не помню» → ""; не похоже на дату → None.
+    Понимает: 28.11.2026, 28.11, 28/11/26, «28 ноября», «28 ноября 2026», «сегодня», «вчера», «позавчера»."""
+    import datetime
+    t = re.sub(r"[\s.!,)]+$", "", (text or "").strip().lower()).replace("ё", "е")
+    if not t or len(t) > 30:
+        return None
+    today = datetime.datetime.utcfromtimestamp(ts + 7 * 3600).date()  # время Норильска
+    if re.fullmatch(r"(не помню|не знаю|пропустить|без даты|-)", t):
+        return ""
+    for word, back in (("позавчера", 2), ("вчера", 1), ("сегодня", 0)):
+        if t == word:
+            return (today - datetime.timedelta(days=back)).strftime("%d.%m.%Y")
+    m = re.fullmatch(r"(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2}|\d{4}))?(?:\s*г(?:ода?)?)?", t)
+    if m:
+        d, mo, y = int(m.group(1)), int(m.group(2)), m.group(3)
+    else:
+        m = re.fullmatch(r"(\d{1,2})\s+([а-я]+)(?:\s+(\d{4}))?(?:\s*г(?:ода?)?)?", t)
+        if not m:
+            return None
+        mo = next((i + 1 for i, w in enumerate(MONTHS) if m.group(2).startswith(w) and (i != 4 or m.group(2) in ("май", "мая"))), 0)
+        if not mo:
+            return None
+        d, y = int(m.group(1)), m.group(3)
+    try:
+        if y:
+            yy = int(y) + (2000 if len(y) == 2 else 0)
+            dt = datetime.date(yy, mo, d)
+        else:
+            dt = datetime.date(today.year, mo, d)
+            if dt > today:  # без года и в будущем — значит, прошлый год
+                dt = datetime.date(today.year - 1, mo, d)
+    except ValueError:
+        return None
+    return dt.strftime("%d.%m.%Y")
+
+
 def parse_caption(text):
     """«Название; дата; описание; координаты» (разделитель — «;» или новая строка). Координаты можно в любом месте."""
     parts = [p.strip() for p in re.split(r"[;\n]", text or "") if p.strip()]
@@ -221,6 +264,7 @@ class Bot:
         self.changed = False
         self.history = load(os.path.join(DATA, "history.json"), [])
         self.who = ""
+        self.need_date = set()  # новые места, у которых человек не указал дату, — спросим
         from game import Game
         self.game = Game(self)
 
@@ -254,7 +298,9 @@ class Bot:
                 nums.append(float(str(q.get("n", "")).replace(",", ".")))
             except ValueError:
                 pass
-        date = date or time.strftime("%d.%m.%Y", time.gmtime(msg["date"] + 7 * 3600))
+        if not date:
+            self.need_date.add(pid)
+        date = date or time.strftime("%d.%m.%Y", time.gmtime(msg["date"] + 7 * 3600))  # пока человек не ответит — день сообщения
         p = {"id": pid, "n": str(int(max(nums + [0])) + 1), "title": title, "date": date, "desc": desc,
              "lat": coords[0] if coords else None, "lon": coords[1] if coords else None,
              "icon": "📍", "show": True, "photos": [], "from_telegram": msg["from"].get("first_name", "")}
@@ -296,9 +342,19 @@ class Bot:
         return True
 
     # ---------- ответы
-    def reply(self, msg, text, button=False):
+    def ask_date(self, msg, p):
+        """Если дату не указали — спрашиваем «Когда это было?» и ждём ответ от этого человека (сутки)."""
+        if p["id"] not in self.need_date:
+            return ""
+        self.need_date.discard(p["id"])
+        self.state.setdefault("await_date", {})[str(msg["from"]["id"])] = {"id": p["id"], "t": msg["date"]}
+        return "\n\n📅 Когда это было? Напишите дату (например, 28.11) или нажмите кнопку внизу."
+
+    def reply(self, msg, text, button=False, markup=None):
         r = {"chat_id": msg["chat"]["id"], "text": text, "reply_to_message_id": msg["message_id"]}
-        if button and msg["chat"]["type"] == "private":
+        if markup:
+            r["reply_markup"] = markup
+        elif button and msg["chat"]["type"] == "private":
             r["reply_markup"] = {"inline_keyboard": [[{"text": "🗺 Открыть карту", "web_app": {"url": SITE}}]]}
         elif button:
             if self.state.get("main_app") and self.state.get("username"):
@@ -311,7 +367,8 @@ class Bot:
         self.replies.append(r)
 
     HELP = ("🐀 Я добавляю места на сайт «Путешествие крысы».\n\n"
-            "• Фото с подписью «Название; дата; описание» — новое место. Если место с таким названием уже есть, фото добавится к нему.\n"
+            "• Фото с подписью — новое место. Подпись: название места, можно с датой и описанием через «;». Если дату не указать — я спрошу. "
+            "Если место с таким названием уже есть, фото добавится к нему.\n"
             "• Потом отправьте геопозицию (📎 → Геопозиция) — она станет точкой этого места. Уже не на месте? Пришлите ссылку из Яндекс или Google Карт или координаты.\n"
             "• Фото, отправленное ФАЙЛОМ (📎 → Файл), приносит свою геометку — точка поставится сама.\n"
             "• Можно выбрать место прямо на карте в 📎 → Геопозиция — создастся место с его названием.\n"
@@ -419,6 +476,20 @@ class Bot:
             return
 
         last = st["last"].get(uid)
+        # ответ на «Когда это было?»
+        aw = st.setdefault("await_date", {}).get(uid)
+        if aw and text and not text.startswith("/") and msg["date"] - aw["t"] < 86400:
+            d = parse_date(text, msg["date"])
+            if d is not None:
+                st["await_date"].pop(uid, None)
+                p = self.by_id(aw["id"])
+                if p:
+                    p["date"] = d
+                    self.changed = True
+                    geo = "" if p.get("lat") is not None else "\nОсталось прислать геопозицию (📎 → Геопозиция) — и место будет на карте."
+                    self.reply(msg, (f"📅 Записал: «{p['title']}» — {d}." if d else f"📅 Хорошо, «{p['title']}» будет без даты.") + geo,
+                               markup={"remove_keyboard": True, "selective": True})
+                return
         # место из вложения «Геопозиция» с названием
         if msg.get("venue"):
             v = msg["venue"]
@@ -427,7 +498,9 @@ class Bot:
                 p["lat"], p["lon"] = round(v["location"]["latitude"], 6), round(v["location"]["longitude"], 6)
                 self.changed = True
             st["last"][uid] = {"id": p["id"], "t": msg["date"]}
-            self.reply(msg, f"📍 Место «{p['title']}» на карте. Пришлите фото — подпишите их «{p['title']}» или просто отправьте следующим сообщением.")
+            q = self.ask_date(msg, p)
+            self.reply(msg, f"📍 Место «{p['title']}» на карте. Пришлите фото — подпишите их «{p['title']}» или просто отправьте следующим сообщением.{q}",
+                       markup=DATE_KB if q else None)
             return
         # просто геопозиция → к последнему месту
         if msg.get("location"):
@@ -480,7 +553,9 @@ class Bot:
                 hint = "" if p.get("lat") is not None else "\nОтправьте геопозицию (📎 → Геопозиция), чтобы место появилось на карте."
                 head = (self.FUN[msg["message_id"] % len(self.FUN)].format(p["title"]) if len(p["photos"]) == 1
                         else f"🐀 Добавлено в «{p['title']}» (фото: {len(p['photos'])}).")
-                self.reply(msg, f"{head}{hint}\nНа сайте — через 5–15 минут.", button=p.get("lat") is not None)
+                q = self.ask_date(msg, p)
+                self.reply(msg, f"{head}{hint}\nНа сайте — через 5–15 минут.{q}", button=p.get("lat") is not None,
+                           markup=DATE_KB if q else None)
             return
         # текстом: «Название; дата; описание; координаты»
         if text and not text.startswith("/"):
@@ -504,7 +579,9 @@ class Bot:
                     p["lat"], p["lon"] = coords
                     self.changed = True
                 st["last"][uid] = {"id": p["id"], "t": msg["date"]}
-                self.reply(msg, f"🐀 Место «{p['title']}» добавлено." + ("" if p.get("lat") is not None else " Пришлите геопозицию."))
+                q = self.ask_date(msg, p)
+                self.reply(msg, f"🐀 Место «{p['title']}» добавлено." + ("" if p.get("lat") is not None else " Пришлите геопозицию.") + q,
+                           markup=DATE_KB if q else None)
             else:
                 self.reply(msg, self.HELP)
 
@@ -622,6 +699,7 @@ class Bot:
         # чистим старые альбомы
         now = time.time()
         self.state["groups"] = {k: v for k, v in self.state["groups"].items() if now - v.get("t", 0) < 86400}
+        self.state["await_date"] = {k: v for k, v in self.state.get("await_date", {}).items() if now - v.get("t", 0) < 86400}
         self.game.reminders(time.time())
         save(os.path.join(DATA, "places.json"), self.places)
         save(os.path.join(DATA, "game.json"), self.game.public())
