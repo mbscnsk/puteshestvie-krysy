@@ -109,7 +109,7 @@ section{scroll-margin-top:10px}
 .route-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
 .map-wrap{position:sticky;top:16px}
 @media (max-width:900px){.route-grid{grid-template-columns:1fr}.map-wrap{position:relative;top:0}}
-.map{position:relative;height:min(78vh,720px);min-height:420px;border-radius:var(--radius);overflow:hidden;background:var(--map-bg);box-shadow:var(--shadow);border:1px solid var(--line);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.map{position:relative;height:min(78vh,720px);min-height:420px;border-radius:var(--radius);overflow:hidden;background:var(--map-bg);box-shadow:var(--shadow);border:1px solid var(--line);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:grab}
 .map.dragging{cursor:grabbing}
 @media (max-width:900px){.map{height:62vh;min-height:360px}}
 .tiles{position:absolute;inset:0;overflow:hidden;z-index:0}
@@ -589,7 +589,7 @@ html.pick .scalebar,html.pick .attrib{bottom:calc(84px + env(safe-area-inset-bot
           <div class="chips" id="chips"></div>
           <div class="scalebar" id="scalebar"></div>
           <div class="attrib" id="attrib"></div>
-          <div class="map-hint" id="mapHint">Двигайте карту пальцем вбок или двумя пальцами</div>
+          <div class="map-hint" id="mapHint">Карта двигается пальцем, масштаб — двумя пальцами</div>
         </div>
       </div>
       <ol class="timeline" id="timeline"></ol>
@@ -951,14 +951,20 @@ tl.addEventListener('click',e=>{
 tl.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-go]')){e.preventDefault();e.target.click()}});
 
 /* перетаскивание и масштаб */
-let ptrs=new Map(),last=null,moved=false,pinch=null;
-mapEl.addEventListener('pointerdown',e=>{if(e.target.closest('.layers,.map-ui,.chips'))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+let ptrs=new Map(),last=null,moved=false,pinch=null,trail=[];
+mapEl.addEventListener('pointerdown',e=>{if(e.target.closest('.layers,.map-ui,.chips'))return;cancelAnimationFrame(anim);trail=[];ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:z}}last={x:e.clientX,y:e.clientY};mapEl.setPointerCapture(e.pointerId)});
 mapEl.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2&&pinch){settle(220);const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const r=mapEl.getBoundingClientRect();zoomAt(pinch.z+Math.log2(d/pinch.d),(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);moved=true;return}
   const dx=e.clientX-last.x,dy=e.clientY-last.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;if(!moved)return;
-  mapEl.classList.add('dragging');cancelAnimationFrame(anim);if(busy&&!pinch){busy=false;clearTimeout(busyT)}const k=2**z;cx-=dx/k;cy-=dy/k;last={x:e.clientX,y:e.clientY};render()});
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)mapEl.classList.remove('dragging');const v=[...ptrs.values()][0];if(v)last=v};
+  mapEl.classList.add('dragging');cancelAnimationFrame(anim);if(busy&&!pinch){busy=false;clearTimeout(busyT)}const k=2**z;cx-=dx/k;cy-=dy/k;last={x:e.clientX,y:e.clientY};const tn=performance.now();trail.push({t:tn,dx,dy});while(trail.length&&tn-trail[0].t>90)trail.shift();render()});
+const up=e=>{const wasPinch=!!pinch||ptrs.size>1;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)mapEl.classList.remove('dragging');const v=[...ptrs.values()][0];if(v){last=v;trail=[];return}
+  /* инерция: карта ещё немного катится после отпускания пальца */
+  if(e.type!=='pointerup'||wasPinch||!moved||trail.length<2||performance.now()-trail[trail.length-1].t>60)return;
+  const span=Math.max(16,trail[trail.length-1].t-trail[0].t);let vx=trail.reduce((a,b)=>a+b.dx,0)/span,vy=trail.reduce((a,b)=>a+b.dy,0)/span;trail=[];
+  if(Math.hypot(vx,vy)<0.25)return;let tp=performance.now();
+  const glide=t=>{const dt=Math.min(40,t-tp);tp=t;const f=Math.pow(0.995,dt);vx*=f;vy*=f;const k=2**z;cx-=vx*dt/k;cy-=vy*dt/k;render();if(Math.hypot(vx,vy)>0.02)anim=requestAnimationFrame(glide)};
+  anim=requestAnimationFrame(glide)};
 mapEl.addEventListener('pointerup',up);mapEl.addEventListener('pointercancel',up);
 function zoomAt(nz,sx,sy){nz=Math.max(3,Math.min(19,nz));const k0=2**z,k1=2**nz;const wx=cx+(sx-vw/2)/k0,wy=cy+(sy-vh/2)/k0;z=nz;cx=wx-(sx-vw/2)/k1;cy=wy-(sy-vh/2)/k1;render()}
 mapEl.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);settle(200);const r=mapEl.getBoundingClientRect();zoomAt(z-e.deltaY*(e.deltaMode?0.05:0.0025),e.clientX-r.left,e.clientY-r.top)},{passive:false});
