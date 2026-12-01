@@ -43,8 +43,8 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}   /* скрытые блоки не показываем, даже если у них задан display */
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;max-width:100%}
 h1,h2,h3,.rounded{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
@@ -180,7 +180,7 @@ section{scroll-margin-top:10px}
   background:var(--accent);animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite}
 @keyframes ping{75%,100%{transform:scale(2.6);opacity:0}}
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;
-  opacity:0;transform:translateX(28px) scale(.97);filter:blur(4px)}
+  opacity:0;transform:translateY(16px) scale(.97);filter:blur(4px)}
 .card.in{opacity:1;transform:none;filter:none;transition:opacity .55s var(--d,0s),transform .6s cubic-bezier(.2,.9,.3,1.15) var(--d,0s),filter .5s var(--d,0s),box-shadow .3s,border-color .3s}
 .card.in:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,10,40,.06),0 18px 40px rgba(20,10,40,.14)}
 .card::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(var(--accent),var(--accent2));transform:scaleY(0);transform-origin:top;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
@@ -343,7 +343,7 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 /* окно подтверждения */
 .sheet{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,6,14,.0);pointer-events:none;transition:background .3s}
 .sheet.open{background:rgba(5,6,14,.55);pointer-events:auto;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.sheet-card{width:min(520px,100%);margin:0 10px 10px;border-radius:28px;background:var(--card);padding:26px 22px 20px;text-align:center;box-shadow:0 -10px 60px rgba(0,0,0,.35);
+.sheet-card{width:min(520px,calc(100% - 20px));margin:0 10px 10px;box-sizing:border-box;border-radius:28px;background:var(--card);padding:26px 22px 20px;text-align:center;box-shadow:0 -10px 60px rgba(0,0,0,.35);
   transform:translateY(110%);transition:transform .5s cubic-bezier(.2,1.2,.3,1)}
 .sheet.open .sheet-card{transform:none}
 .sheet-emoji{font-size:64px;line-height:1;display:inline-block;animation:wob 1.6s ease-in-out infinite}
@@ -643,8 +643,11 @@ function applyTheme(){const d=effDark(),changed=d!==DARK;DARK=d;document.documen
   if(changed){if(window.__map)__map.refreshTiles();onTheme.forEach(f=>f())}}
 applyTheme();
 /* открыт как мини-приложение внутри Telegram: разворачиваем на весь экран и берём тему Telegram */
-if(/tgWebApp/.test(location.hash+location.search)){const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';
-  s.onload=()=>{try{const W=window.Telegram.WebApp;W.ready();W.expand();document.documentElement.classList.add('tg');
+if(/tgWebApp/.test(location.hash+location.search)){
+  /* в Telegram экран зафиксирован: без масштабирования щипком (карта масштабируется сама) */
+  document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';
+  s.onload=()=>{try{const W=window.Telegram.WebApp;W.ready();W.expand();try{W.disableVerticalSwipes&&W.disableVerticalSwipes()}catch(_){}document.documentElement.classList.add('tg');
     tgScheme=W.colorScheme||null;applyTheme();
     W.onEvent&&W.onEvent('themeChanged',()=>{tgScheme=W.colorScheme||null;applyTheme()})}catch(e){}};document.head.appendChild(s)}
 $('#themeBtn').onclick=()=>{theme=theme==='auto'?'light':theme==='light'?'dark':'auto';store.set('rat-theme',theme);applyTheme();
