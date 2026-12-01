@@ -1,8 +1,12 @@
 {
- "offset": 0,
- "owner": null,
- "allowed": [],
- "names": {},
+ "offset": 404451354,
+ "owner": "217481",
+ "allowed": [
+  "217481"
+ ],
+ "names": {
+  "217481": "Viktor B."
+ },
  "last": {},
  "groups": {},
  "setup": 2
