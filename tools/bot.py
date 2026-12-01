@@ -18,6 +18,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -34,8 +35,15 @@ def api(method, **params):
     data = urllib.parse.urlencode({k: (json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v)
                                    for k, v in params.items()}).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{method}", data=data)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        res = json.loads(r.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            res = json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:  # показываем объяснение Telegram (без токена)
+        try:
+            desc = json.loads(e.read().decode()).get("description", "")
+        except Exception:
+            desc = ""
+        raise RuntimeError(f"{method}: {e.code} {desc}") from None
     if not res.get("ok"):
         raise RuntimeError(f"{method}: {res}")
     return res["result"]
@@ -440,7 +448,7 @@ def send_replies():
                 except Exception as e:
                     print("Не закрепилось:", e)
         except Exception as e:
-            print("Не отправлен ответ:", e)
+            print("Не отправлен ответ:", e, "| чат", r.get("chat_id"), "| тема", r.get("message_thread_id"), "| кнопка", json.dumps(r.get("reply_markup"), ensure_ascii=False)[:150])
     if os.path.exists(REPLIES):
         os.remove(REPLIES)
 
