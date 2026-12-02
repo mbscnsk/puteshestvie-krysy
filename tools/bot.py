@@ -1024,7 +1024,8 @@ class Bot:
             loc = msg["location"]
             p = self.by_id(last["id"]) if last and msg["date"] - last["t"] < 3 * 3600 else None
             if not p:
-                self.reply(msg, "Не понял, к какому месту эта точка. Сначала пришлите фото с подписью «Название», потом геопозицию.")
+                if private:
+                    self.reply(msg, "Не понял, к какому месту эта точка. Сначала пришлите фото с подписью «Название», потом геопозицию.")
                 return
             p["lat"], p["lon"] = round(loc["latitude"], 6), round(loc["longitude"], 6)
             self.changed = True
@@ -1055,7 +1056,8 @@ class Bot:
             elif last and msg["date"] - last["t"] < 3 * 3600:
                 p = self.by_id(last["id"])
             if not p:
-                self.reply(msg, "Подпишите фото названием места, например: «Офис ДИ; 01.12.2026; как всё было».")
+                if private:  # в группе фото без подписи — просто фото в чате, молчим
+                    self.reply(msg, "Подпишите фото названием места, например: «Офис ДИ; 01.12.2026; как всё было».")
                 return
             if gid:
                 st["groups"][gid] = {"id": p["id"], "mid": msg["message_id"], "t": msg["date"]}
@@ -1085,13 +1087,14 @@ class Bot:
             if coords and not title:
                 p = self.by_id(last["id"]) if last and msg["date"] - last["t"] < 6 * 3600 else None
                 if not p:
-                    self.reply(msg, "Не понял, к какому месту эта точка. Сначала пришлите фото с подписью «Название».")
+                    if private:
+                        self.reply(msg, "Не понял, к какому месту эта точка. Сначала пришлите фото с подписью «Название».")
                     return
                 p["lat"], p["lon"] = coords
                 self.changed = True
                 self.reply(msg, f"📍 Точка для «{p['title']}» сохранена. Скоро будет на сайте.", button=True)
                 return
-            if title and (coords or ";" in text):
+            if title and (coords or (";" in text and private)):  # в группе текст с «;» — скорее болтовня, место только с точкой
                 p = self.by_title(title) or self.new_place(msg, title, date, desc, coords)
                 if coords and p.get("lat") is None:
                     p["lat"], p["lon"] = coords
@@ -1100,7 +1103,7 @@ class Bot:
                 q = self.ask_date(msg, p)
                 self.reply(msg, f"🐀 Место «{p['title']}» добавлено." + ("" if p.get("lat") is not None else " Пришлите геопозицию.") + q,
                            markup=DATE_KB if q else (self.edit_markup(p) if private else None))
-            else:
+            elif private:  # в группе на обычную болтовню не отвечаем — рабочий чат
                 self.reply(msg, self.HELP)
 
     def edited(self, m):
