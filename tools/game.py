@@ -2,17 +2,19 @@
 """
 Игра «Прятки с крысой» для бота «Путешествие крысы».
 
-• «Я спрятал» (подтверждается в мини-приложении → /start hide в личке бота) — в «нору» группы приходит смешное
-  сообщение (каждый раз другое), кто прятал — секрет до находки.
-• «Я нашёл» (подтверждение → /start found) — человек присылает боту фото с подписью и геопозицию;
-  в «нору» приходит объявление с фото, подписью, точкой, кто нашёл и кто прятал; находка становится местом на карте.
-• По средам после 10:00 по Норильску — ненавязчивое напоминание, всегда разное:
-  крыса свободна — «грустит»; давно спрятана — «до сих пор не нашли».
+В чат («нору») бот пишет только две вещи: объявление о находке и напоминание раз в неделю. Остальное — в личке и в мини-приложении.
+• «Я спрятал» (подтверждается в мини-приложении → /start hide в личке бота) — в чат НИЧЕГО не приходит,
+  что крыса спрятана, видно только в мини-приложении; кто прятал — секрет до находки.
+• «Я нашёл» (подтверждение → /start found) — человек присылает боту фото; бот переспрашивает про комментарий
+  («Нет, не отправил» → пишет его), затем просит точку кнопками (геопозиция / выбор на карте);
+  в чат приходит одно объявление с фото, подписью, кто нашёл и кто прятал; находка становится местом на карте.
+• По средам после 10:00 по Норильску — короткое напоминание, всегда разное и не выдающее, спрятана ли крыса.
 """
 import datetime
 import random
 
 NRS = datetime.timezone(datetime.timedelta(hours=7))  # время Норильска
+SITE_PICK = "https://mbscnsk.github.io/puteshestvie-krysy/?pick=1"  # выбор точки на карте (мини-приложение)
 
 HIDE = [
     "🙈 Крыса спрятана! Где-то шуршит маленький хвост. Кто найдёт первым — тому слава и почёт.",
@@ -80,6 +82,18 @@ STILL_FRIDAY = [
     "🕯️ Пятничный вечер, крыса в укрытии уже {days}. Найдите её — и выходные спасены!",
 ]
 
+# напоминание по средам, когда крыса спрятана: не выдаём, что она спрятана (это видно только в приложении)
+MYSTERY = [
+    "🐀 Крыса передаёт всем привет и загадочно молчит.",
+    "🤔 А вы давно заглядывали в крысиное приложение?",
+    "🧀 Крыса напоминает: среда — маленькая пятница. Проверьте, где она.",
+    "👀 Говорят, крыса что-то задумала. Подробности — в приложении.",
+    "🐾 Крыса оставила следы. Или не оставила. Кто знает…",
+    "🕵️ Еженедельная сводка: крыса жива, здорова и подозрительно довольна.",
+    "📡 Сигнал от крысы получен. Расшифровка — в мини-приложении.",
+    "🐀 Крыса просит не забывать про неё. Особенно тех, кто внимательный.",
+]
+
 
 def plural(n, a, b, c):
     n = abs(n) % 100
@@ -134,11 +148,15 @@ class Game:
             r["message_thread_id"] = int(h["thread"])
         return r
 
-    def announce(self, text, photo=None, pin=False):
+    def neutral_buttons(self):
+        """Кнопка, по которой не видно, спрятана ли крыса."""
+        return {"inline_keyboard": [[{"text": "🗺 Карта и прятки", "url": self.link()}]]}
+
+    def announce(self, text, photo=None, pin=False, markup=None):
         h = self.home()
         if not h:
             return
-        r = dict(h, reply_markup=self.buttons(), disable_notification=False)
+        r = dict(h, reply_markup=markup or self.buttons(), disable_notification=False)
         if photo:
             r.update(method="sendPhoto", caption=text[:1020])
             if photo.startswith("photos/"):
@@ -187,8 +205,7 @@ class Game:
         self.g["hunt"] = {}
         self.bot.changed = True
         if msg["chat"]["type"] == "private":
-            self.bot.reply(msg, "🤫 Принято! Крыса спрятана. Чат узнает об этом через пару минут, а кто прятал — останется секретом до находки.")
-        self.announce(self.pick("hide", HIDE), pin=True)
+            self.bot.reply(msg, "🤫 Принято, крыса спрятана. В чат ничего не уйдёт — это видно только в приложении.")
         who, self.bot.who = self.bot.who, ""          # кто прятал — секрет
         self.bot.log("🙈", "Кто-то спрятал крысу", None, "hide")
         self.bot.who = who
@@ -203,17 +220,78 @@ class Game:
             return
         self.g["hunt"][uid] = msg["date"]
         self.bot.changed = True
-        self.bot.reply(msg, "📸 Ура! Пришли сюда фото найденной крысы с подписью — что-нибудь смешное.\n"
-                            "Где нашёл — отметим на карте любым способом:\n"
-                            "• 📎 → Геопозиция (если ты на месте);\n"
-                            "• ссылка из Яндекс/Google Карт или координаты (если уже ушёл);\n"
-                            "• или отправь фото ФАЙЛОМ (📎 → Файл) — точка возьмётся из самого фото.")
+        self.bot.reply(msg, "📸 Пришли фото найденной крысы с подписью.")
 
     def hunting(self, uid, ts):
         t = self.g.get("hunt", {}).get(uid)
         return self.g["status"] == "hidden" and t is not None and ts - t < 6 * 3600
 
-    def found(self, msg, file_id, unique, caption):
+    # ---------- фото находки: сначала переспрашиваем про комментарий
+    def photo_in(self, msg, file_id, unique, caption):
+        """Фото найденной крысы. Объявление не шлём сразу: убеждаемся, что есть комментарий."""
+        uid = str(msg["from"]["id"])
+        keep = {k: msg[k] for k in ("message_id", "date", "chat", "from", "message_thread_id") if k in msg}
+        old = self.g.get("pending") or {}
+        self.g["pending"] = {"uid": uid, "msg": keep, "file_id": file_id, "unique": unique, "caption": (caption or "").strip(),
+                             "coords": old.get("coords") if old.get("uid") == uid else None, "t": msg["date"]}
+        self.bot.changed = True
+        self.ask_caption(msg)
+
+    def ask_caption(self, msg):
+        p = self.g["pending"]
+        if p["caption"]:
+            self.bot.reply(msg, f"📸 Комментарий: «{p['caption'][:300]}». Отправляем?",
+                           markup={"inline_keyboard": [[{"text": "✅ Да", "callback_data": "gf:ok"},
+                                                        {"text": "✏️ Другой", "callback_data": "gf:edit"}]]})
+        else:
+            self.bot.reply(msg, "📸 Фото есть. Ты точно отправил комментарий к нему?",
+                           markup={"inline_keyboard": [[{"text": "✍️ Нет, не отправил", "callback_data": "gf:edit"}],
+                                                       [{"text": "Отправить без комментария", "callback_data": "gf:ok"}]]})
+
+    def pending_for(self, uid, ts):
+        p = self.g.get("pending")
+        if not p or p["uid"] != uid or self.g["status"] != "hidden":
+            return None
+        if ts - p["t"] > 6 * 3600:
+            self.g.pop("pending", None)
+            return None
+        return p
+
+    def confirm(self, msg, uid, action):
+        """Кнопки под фото находки: gf:ok — отправляем, gf:edit — человек напишет комментарий."""
+        p = self.pending_for(uid, msg["date"])
+        if not p:
+            return
+        if action == "edit":
+            p["await_text"] = True
+            self.bot.changed = True
+            self.bot.reply(msg, "✍️ Напиши комментарий одним сообщением.")
+            return
+        self.finish(p)
+
+    def text_in(self, msg, uid, text):
+        """Текст от того, кто нашёл: точка (координаты/ссылка) или комментарий к фото. True — обработано."""
+        p = self.pending_for(uid, msg["date"])
+        if not p:
+            return False
+        from bot import coords_from_text
+        c = coords_from_text(text)
+        if c:
+            p["coords"] = c
+            self.bot.changed = True
+            self.bot.reply(msg, "📍 Точку запомнил.")
+            return True
+        if not p.get("await_text") and p["caption"]:
+            return False
+        p["caption"] = text.strip()[:500]
+        self.finish(p)
+        return True
+
+    def finish(self, p):
+        self.g.pop("pending", None)
+        self.found(p["msg"], p["file_id"], p["unique"], p["caption"], hint=p.get("coords"))
+
+    def found(self, msg, file_id, unique, caption, hint=None):
         """Фото найденной крысы: закрываем раунд, добавляем место на карту, объявляем в «норе»."""
         uid = str(msg["from"]["id"])
         g = self.g
@@ -227,6 +305,9 @@ class Game:
                                    ((caption or "").strip() + "\n" if caption else "") + f"Нашёл(ла): {finder} · прятал(а): {g.get('hidden_name', '?')} · искали {took}",
                                    coords)
         place["icon"] = "🎉"
+        if not coords and hint:
+            coords = tuple(hint)
+            place["lat"], place["lon"] = coords
         self.bot.state["last"][uid] = {"id": place["id"], "t": msg["date"]}
         try:
             self.bot.add_photo(place, file_id, unique)
@@ -247,20 +328,42 @@ class Game:
         head = self.pick("found", FOUND).format(finder=finder)
         text = head + (f"\n\n«{caption.strip()}»" if caption and caption.strip() else "") + \
             f"\n\n🙈 Прятал(а): {g.get('hidden_name', '?')}\n⏱ Искали: {took}"
-        self.announce(text, photo=(place["photos"][0]["src"] if place.get("photos") else file_id), pin=True)
-        self.bot.reply(msg, "🏆 Засчитано! Объявление уйдёт в чат через пару минут." +
-                       ("\n📍 Место находки взято из фото/подписи — уже на карте." if coords else
-                        "\nГде нашёл? Отправь геопозицию (📎 → Геопозиция) или, если ты уже не там, ссылку из Яндекс/Google Карт."))
+        self.announce(text, photo=(place["photos"][0]["src"] if place.get("photos") else file_id))
         if coords:
-            h = self.home()
-            if h:
-                self.bot.replies.append(dict(h, method="sendVenue", latitude=coords[0], longitude=coords[1],
-                                             title="🐀 Вот здесь нашли крысу", address=place.get("title", "")))
+            self.bot.reply(msg, "🏆 Засчитано! Место на карте.", markup=self.bot.menu_kb() if msg["chat"]["type"] == "private" else None)
         else:
             g["await_geo"] = {"uid": uid, "place": place["id"], "t": msg["date"]}
+            self.ask_geo(msg, place)
+
+    def ask_geo(self, msg, place):
+        """Сразу выдвигаем кнопки: «Я сейчас здесь» и «Выбрать на карте» (в группе такие кнопки Telegram не даёт)."""
+        if msg["chat"]["type"] != "private":
+            self.bot.reply(msg, "🏆 Засчитано! Где нашёл? 📎 → Геопозиция.")
+            return
+        b = self.bot
+        kb = {"keyboard": [[{"text": b.B_HERE, "request_location": True}],
+                           [{"text": b.B_PICK, "web_app": {"url": SITE_PICK}}],
+                           [{"text": b.B_SKIP}]],
+              "resize_keyboard": True, "one_time_keyboard": True, "input_field_placeholder": "Где нашёл?"}
+        b.reply(msg, "🏆 Засчитано! Где нашёл?", markup=kb)
+
+    def skip_geo(self, msg, uid):
+        a = self.g.get("await_geo")
+        if not a or a["uid"] != uid:
+            return False
+        self.g.pop("await_geo", None)
+        self.bot.changed = True
+        self.bot.reply(msg, "👌 Ок, без точки.", markup=self.bot.menu_kb())
+        return True
 
     def geo(self, msg, lat, lon):
         """Геопозиция после находки — точка на карте и сообщение в «нору»."""
+        p = self.pending_for(str(msg["from"]["id"]), msg["date"])
+        if p:  # точку прислали раньше, чем подтвердили комментарий — запомним
+            p["coords"] = (round(lat, 6), round(lon, 6))
+            self.bot.changed = True
+            self.bot.reply(msg, "📍 Точку запомнил.")
+            return True
         a = self.g.get("await_geo")
         if not a or a["uid"] != str(msg["from"]["id"]) or msg["date"] - a["t"] > 6 * 3600:
             return False
@@ -269,14 +372,10 @@ class Game:
             place["lat"], place["lon"] = round(lat, 6), round(lon, 6)
         self.g.pop("await_geo", None)
         self.bot.changed = True
-        h = self.home()
-        if h:
-            self.bot.replies.append(dict(h, method="sendVenue", latitude=lat, longitude=lon,
-                                         title="🐀 Вот здесь нашли крысу", address=(place or {}).get("title", "")))
-        self.bot.reply(msg, "📍 Отмечено! Место находки появится на карте через 2–5 минут.")
+        self.bot.reply(msg, "📍 Готово, на карте.", markup=self.bot.menu_kb() if msg["chat"]["type"] == "private" else None)
         return True
 
-    # ---------- напоминания пн/ср/пт
+    # ---------- напоминание раз в неделю, по средам
     def reminders(self, now_ts):
         if not self.home():
             return
@@ -284,7 +383,7 @@ class Game:
             self.g["intro"] = 1
             self.bot.changed = True
             self.announce("🎲 Новая игра — «Прятки с крысой»!\n\n"
-                          "🙈 Спрятал крысу — жми «Я спрятал» и подтверди. Чат получит загадку, а кто прятал — секрет до находки.\n"
+                          "🙈 Спрятал крысу — жми «Я спрятал» и подтверди. В чат об этом ничего не придёт.\n"
                           "🎉 Нашёл — жми «Я нашёл», пришли боту фото с весёлой подписью и место (геопозиция, ссылка на карту или фото файлом).\n\n"
                           "Раз в неделю, по средам, крыса будет напоминать о себе 🐀", pin=True)
             return
@@ -292,19 +391,11 @@ class Game:
         day = now.strftime("%Y-%m-%d")
         if now.weekday() != 2 or now.hour < 10 or self.g.get("last_remind") == day:  # только по средам, чтобы не засорять чат
             return
-        fri = now.weekday() == 4
-        if self.g["status"] == "hidden":
-            since = now_ts - self.g.get("hidden_at", now_ts)
-            if since < 20 * 3600:
-                return  # только что спрятали — не торопим
-            lst, cat = (STILL_FRIDAY, "still_fri") if fri else (STILL, "still")
-            text = self.pick(cat, lst).format(days=days_text(since))
-        else:
-            lst, cat = (FRIDAY, "friday") if fri else (SAD, "sad")
-            text = self.pick(cat, lst)
+        # спрятана крыса или нет, в чате не выдаём: «грустим», только если её правда давно не прятали
+        text = self.pick("mystery", MYSTERY) if self.g["status"] == "hidden" else self.pick("sad", SAD)
         self.g["last_remind"] = day
         self.bot.changed = True
-        self.announce(text)
+        self.announce(text, markup=self.neutral_buttons())
 
     def public(self):
         """Что показывать на сайте (кто прятал текущую крысу — секрет)."""

@@ -762,6 +762,9 @@ class Bot:
         msg = {"chat": m["chat"], "message_id": m["message_id"], "from": cq["from"], "date": int(time.time())}
         self.who = self.state["names"].get(uid) or cq["from"].get("first_name", "")
         parts = data.split(":")
+        if parts[0] == "gf" and len(parts) == 2:  # фото найденной крысы: «Да» / «Нет, не отправил»
+            self.game.confirm(msg, uid, parts[1])
+            return
         p = self.by_id(parts[1]) if len(parts) > 1 else None
         if not p:
             return
@@ -913,12 +916,16 @@ class Bot:
         in_home = (not private) and (str(msg["chat"]["id"]), str(msg.get("message_thread_id") or 0)) == \
             ((st.get("home") or {}).get("chat"), (st.get("home") or {}).get("thread"))
         if (private or in_home) and img and G.hunting(uid, msg["date"]):
-            G.found(msg, img[0], img[1], msg.get("caption") or group_caption or "")
+            G.photo_in(msg, img[0], img[1], msg.get("caption") or group_caption or "")
             return
-        if (private or in_home) and (msg.get("location") or msg.get("venue")):
-            loc = msg.get("location") or msg["venue"]["location"]
-            if G.geo(msg, loc["latitude"], loc["longitude"]):
+        if (private or in_home) and (msg.get("location") or msg.get("venue") or msg.get("web_app_data")):
+            c = self.msg_coords(msg, "")
+            if c and G.geo(msg, c[0], c[1]):
                 return
+        if (private or in_home) and text == self.B_SKIP and G.skip_geo(msg, uid):
+            return
+        if (private or in_home) and text and not text.startswith("/") and text not in (self.B_HERE, self.B_PICK) and G.text_in(msg, uid, text):
+            return
         if (private or in_home) and text and not text.startswith("/") and G.g.get("await_geo"):
             c = coords_from_text(text)
             if c and G.geo(msg, c[0], c[1]):
