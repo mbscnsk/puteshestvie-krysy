@@ -1,6 +1,6 @@
 {
- "status": "free",
- "hidden_at": null,
+ "status": "hidden",
+ "hidden_at": 1796198832,
  "found_at": null,
  "found_name": null,
  "round": 0,

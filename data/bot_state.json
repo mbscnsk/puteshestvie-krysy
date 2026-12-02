@@ -1,5 +1,5 @@
 {
- "offset": 404451389,
+ "offset": 404451393,
  "owner": "217481",
  "allowed": [
   "217481"
@@ -30,20 +30,27 @@
  "username": "puteshestvie_krysy_nrsk_bot",
  "main_app": true,
  "game": {
-  "status": "free",
+  "status": "hidden",
   "round": 0,
   "rounds": [],
   "hunt": {},
   "used": {
    "sad": [
     4
+   ],
+   "hide": [
+    1
    ]
   },
   "last_remind": "2026-12-02",
-  "intro": 1
+  "intro": 1,
+  "hidden_by": "996154114",
+  "hidden_name": "VLADLEN",
+  "hidden_at": 1796198832
  },
  "members_ok": {
-  "469491785": true
+  "469491785": true,
+  "996154114": true
  },
  "authors": {
   "tg7": "469491785",

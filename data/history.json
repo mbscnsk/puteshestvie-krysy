@@ -46,5 +46,13 @@
   "who": "Viktor B.",
   "place": "tg18",
   "kind": "edit"
+ },
+ {
+  "t": 1796199030,
+  "icon": "🙈",
+  "text": "Кто-то спрятал крысу",
+  "who": "",
+  "place": null,
+  "kind": "hide"
  }
 ]
