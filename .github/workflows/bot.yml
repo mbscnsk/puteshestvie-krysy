@@ -1,4 +1,4 @@
-# Telegram-бот: каждые ~5 минут забирает новые сообщения, добавляет места и фото, пересобирает сайт.
+# Telegram-бот: раз в минуту (будильник cron-job.org) забирает новые сообщения, добавляет места и фото, пересобирает сайт.
 name: Telegram-бот
 on:
   schedule:
@@ -7,23 +7,35 @@ on:
 permissions:
   contents: write
   pages: write
-concurrency:
-  group: bot
-  cancel-in-progress: false
+  actions: read
+# Будильник (cron-job.org) запускает бота раз в минуту. Если бот уже работает — новый запуск тихо завершается
+# (без очереди и отменённых запусков, чтобы не было писем «Run cancelled»).
 jobs:
   bot:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - name: Бот уже работает?
+        id: busy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "${{ github.repository }}" -w bot.yml -s in_progress --json databaseId -q '[.[] | select(.databaseId != ${{ github.run_id }})] | length')
+          echo "Других запусков в работе: $n"
+          if [ "$n" -gt 0 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.busy.outputs.skip != '1'
+        uses: actions/checkout@v4
         with:
-          ref: main  # всегда свежая версия: запуск мог ждать в очереди, пока шёл предыдущий
+          ref: main  # всегда свежая версия
       - uses: actions/setup-python@v5
+        if: steps.busy.outputs.skip != '1'
         with:
           python-version: "3.12"
       - name: Библиотеки для фото
+        if: steps.busy.outputs.skip != '1'
         run: pip install --quiet pillow pillow-heif
       - name: Новые сообщения
+        if: steps.busy.outputs.skip != '1'
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           GH_TOKEN: ${{ github.token }}  # для промежуточного сохранения и пересборки сайта посреди сессии
@@ -32,6 +44,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python tools/bot.py --live
       - name: Сохранить на GitHub
+        if: steps.busy.outputs.skip != '1'
         id: push
         run: |
           git config user.name "rat-bot"
@@ -43,11 +56,12 @@ jobs:
           git push -q
           echo "changed=1" >> "$GITHUB_OUTPUT"
       - name: Обновить сайт
-        if: steps.push.outputs.changed == '1'
+        if: steps.busy.outputs.skip != '1' && steps.push.outputs.changed == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
       - name: Ответить в Telegram
+        if: steps.busy.outputs.skip != '1'
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
         run: python tools/bot.py --send-replies
