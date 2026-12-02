@@ -273,7 +273,7 @@ class Game:
         if h:
             self.bot.replies.append(dict(h, method="sendVenue", latitude=lat, longitude=lon,
                                          title="🐀 Вот здесь нашли крысу", address=(place or {}).get("title", "")))
-        self.bot.reply(msg, "📍 Отмечено! Место находки появится на карте через 5–15 минут.")
+        self.bot.reply(msg, "📍 Отмечено! Место находки появится на карте через 2–5 минут.")
         return True
 
     # ---------- напоминания пн/ср/пт

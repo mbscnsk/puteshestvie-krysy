@@ -739,7 +739,7 @@ if(S.bot){const a=document.createElement('a');a.className='btn btn-ghost';a.href
   document.querySelector('#howto ol').innerHTML=['Откройте бота '+B+' в Telegram (или тему «🐀 Путешествие крысы» в группе).',
    'Отправьте фото с подписью <code>Название; дата; описание</code>. Если место с таким названием уже есть — фото добавится к нему.',
    'Следом отправьте геопозицию: 📎 → Геопозиция. Можно сразу выбрать точку на карте — место получит её название.',
-   'Через 5–15 минут место появится на карте, а бот ответит. <code>/gde</code> — где крыса сейчас.'].map(t=>'<li>'+t+'</li>').join('')}
+   'Через пару минут бот ответит, а место появится на карте. <code>/gde</code> — где крыса сейчас.'].map(t=>'<li>'+t+'</li>').join('')}
 if(DATA.cover){const h=$('.hero');h.classList.add('has-photo');const d=document.createElement('div');d.className='hero-photo';d.style.backgroundImage='url('+DATA.cover+')';h.prepend(d)}
 $('#stats').innerHTML=[
   [P.length,plural(P.length,'место','места','мест')],
@@ -803,7 +803,7 @@ if(photos.length){
   gal.innerHTML=photos.map((x,k)=>'<button data-g="'+k+'"><img loading="lazy" src="'+x.src+'" width="'+x.w+'" height="'+x.h+'" alt=""><figcaption>'+esc(P[x.place].icon||'')+' '+esc(P[x.place].title)+'</figcaption></button>').join('');
 }else{
   $('#galSub').textContent='Пока пусто — самое время это исправить';
-  gal.innerHTML='<div class="empty"><div class="big">📸🐀</div><div><h3>Фото пока нет</h3><p>'+(S.bot?'Пришлите фото боту <a href="https://t.me/'+esc(S.bot)+'" target="_blank" rel="noopener"><code>@'+esc(S.bot)+'</code></a> с подписью — названием места, например <code>'+esc(P[0]?P[0].title:'Офис ДИ')+'</code>. Через 5–15 минут оно появится здесь.':'Положите снимки в папку <code>Фото</code> → папку с названием места и дважды щёлкните <code>Обновить сайт.command</code>.')+'</p></div></div>';
+  gal.innerHTML='<div class="empty"><div class="big">📸🐀</div><div><h3>Фото пока нет</h3><p>'+(S.bot?'Пришлите фото боту <a href="https://t.me/'+esc(S.bot)+'" target="_blank" rel="noopener"><code>@'+esc(S.bot)+'</code></a> с подписью — названием места, например <code>'+esc(P[0]?P[0].title:'Офис ДИ')+'</code>. Через 2–5 минут оно появится здесь.':'Положите снимки в папку <code>Фото</code> → папку с названием места и дважды щёлкните <code>Обновить сайт.command</code>.')+'</p></div></div>';
 }
 
 /* ---------- лайтбокс ---------- */
