@@ -328,12 +328,20 @@ class Game:
         head = self.pick("found", FOUND).format(finder=finder)
         text = head + (f"\n\n«{caption.strip()}»" if caption and caption.strip() else "") + \
             f"\n\n🙈 Прятал(а): {g.get('hidden_name', '?')}\n⏱ Искали: {took}"
-        self.announce(text, photo=(place["photos"][0]["src"] if place.get("photos") else file_id))
-        if coords:
+        g["news"] = {"text": text, "photo": place["photos"][0]["src"] if place.get("photos") else file_id, "t": msg["date"]}
+        if coords:  # точка уже есть — спрашивать нечего, объявляем
+            self.send_news()
             self.bot.reply(msg, "🏆 Засчитано! Место на карте.", markup=self.bot.menu_kb() if msg["chat"]["type"] == "private" else None)
-        else:
+        else:  # объявление уйдёт в чат после ответа «где нашёл» (или «Пропустить»)
             g["await_geo"] = {"uid": uid, "place": place["id"], "t": msg["date"]}
             self.ask_geo(msg, place)
+
+    def send_news(self):
+        """Объявление о находке — в чат. Один раз."""
+        n = self.g.pop("news", None)
+        if n:
+            self.bot.changed = True
+            self.announce(n["text"], photo=n["photo"])
 
     def ask_geo(self, msg, place):
         """Сразу выдвигаем кнопки: «Я сейчас здесь» и «Выбрать на карте» (в группе такие кнопки Telegram не даёт)."""
@@ -353,6 +361,7 @@ class Game:
             return False
         self.g.pop("await_geo", None)
         self.bot.changed = True
+        self.send_news()
         self.bot.reply(msg, "👌 Ок, без точки.", markup=self.bot.menu_kb())
         return True
 
@@ -372,6 +381,7 @@ class Game:
             place["lat"], place["lon"] = round(lat, 6), round(lon, 6)
         self.g.pop("await_geo", None)
         self.bot.changed = True
+        self.send_news()
         self.bot.reply(msg, "📍 Готово, на карте.", markup=self.bot.menu_kb() if msg["chat"]["type"] == "private" else None)
         return True
 
@@ -379,6 +389,10 @@ class Game:
     def reminders(self, now_ts):
         if not self.home():
             return
+        n = self.g.get("news")
+        if n and now_ts - n["t"] > 30 * 60:  # нашедший так и не ответил «где нашёл» — объявляем без точки
+            self.g.pop("await_geo", None)
+            self.send_news()
         if not self.g.get("intro"):  # один раз — объявляем игру в «норе»
             self.g["intro"] = 1
             self.bot.changed = True
