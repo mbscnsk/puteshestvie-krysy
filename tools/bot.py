@@ -1325,6 +1325,8 @@ def send_list(lst):
             pin = r.pop("pin", False)
             path = r.pop("photo_path", None)
             method = r.pop("method", "sendMessage")
+            if r.get("reply_to_message_id"):
+                r["allow_sending_without_reply"] = True  # исходное сообщение удалили — всё равно отвечаем
             if path and os.path.exists(os.path.join(ROOT, path)):
                 res = api_upload(method, r, "photo", os.path.join(ROOT, path))
             else:
