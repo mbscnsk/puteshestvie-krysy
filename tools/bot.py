@@ -958,7 +958,8 @@ class Bot:
         if private and self.private_ui(msg, uid, text):
             return
         if text.startswith("/start") or text.startswith("/help"):
-            self.reply(msg, self.HELP, button=True)
+            if private:  # в группе справкой не отвечаем — рабочий чат
+                self.reply(msg, self.HELP, button=True)
             return
         if text.startswith("/site"):
             self.reply(msg, "Карта путешествия:", button=True)
