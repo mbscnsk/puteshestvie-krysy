@@ -33,8 +33,12 @@
   "round": 0,
   "rounds": [],
   "hunt": {},
-  "used": {},
-  "last_remind": "",
+  "used": {
+   "sad": [
+    4
+   ]
+  },
+  "last_remind": "2026-12-02",
   "intro": 1
  },
  "members_ok": {
