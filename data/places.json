@@ -223,5 +223,24 @@
   "photos": [],
   "from_telegram": "Viktor",
   "upd": 1796131541
+ },
+ {
+  "id": "tg50",
+  "n": "18",
+  "title": "Нашлась #1",
+  "date": "02.12.2026",
+  "desc": "Нашёл(ла): Simax Art · прятал(а): VLADLEN · искали меньше часа",
+  "lat": 69.342672,
+  "lon": 88.212913,
+  "icon": "🎉",
+  "show": true,
+  "photos": [
+   {
+    "src": "photos/tg50/tg_AQADXCVrGz5oeUh-.jpg",
+    "w": 960,
+    "h": 1280
+   }
+  ],
+  "from_telegram": "Simax"
  }
 ]

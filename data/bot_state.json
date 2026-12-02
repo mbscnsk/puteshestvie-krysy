@@ -1,5 +1,5 @@
 {
- "offset": 404451396,
+ "offset": 404451399,
  "owner": "217481",
  "allowed": [
   "217481"
@@ -20,6 +20,10 @@
   "217481": {
    "id": "tg18",
    "t": 1796130366
+  },
+  "1365316740": {
+   "id": "tg50",
+   "t": 1796201216
   }
  },
  "groups": {},
@@ -31,26 +35,36 @@
  "username": "puteshestvie_krysy_nrsk_bot",
  "main_app": true,
  "game": {
-  "status": "hidden",
-  "round": 0,
-  "rounds": [],
-  "hunt": {
-   "1365316740": 1796200982,
-   "217481": 1796201133
-  },
+  "status": "free",
+  "round": 1,
+  "rounds": [
+   {
+    "round": 1,
+    "hidden_name": "VLADLEN",
+    "finder": "Simax Art",
+    "hidden_at": 1796198832,
+    "found_at": 1796201216,
+    "caption": "",
+    "place": "tg50"
+   }
+  ],
+  "hunt": {},
   "used": {
    "sad": [
     4
    ],
    "hide": [
     1
+   ],
+   "found": [
+    6
    ]
   },
   "last_remind": "2026-12-02",
   "intro": 1,
-  "hidden_by": "996154114",
   "hidden_name": "VLADLEN",
-  "hidden_at": 1796198832
+  "found_at": 1796201216,
+  "found_name": "Simax Art"
  },
  "members_ok": {
   "469491785": true,
@@ -59,7 +73,8 @@
  },
  "authors": {
   "tg7": "469491785",
-  "tg18": "217481"
+  "tg18": "217481",
+  "tg50": "1365316740"
  },
  "await_date": {},
  "flow": {}
