@@ -478,6 +478,33 @@ class Game:
         self.bot.changed = True
         self.announce(text, markup=self.neutral_buttons())
 
+    def drop_round(self, pid):
+        """Находку удалили — убираем раунд из хроники и статистики (не насовсем: в removed_rounds)."""
+        g = self.g
+        r = next((x for x in g.get("rounds", []) if x.get("place") == pid), None)
+        if not r:
+            return None
+        g["rounds"].remove(r)
+        g.setdefault("removed_rounds", []).append(r)
+        if r.get("round") == g.get("round"):  # удалили последнюю — следующая займёт её номер
+            g["round"] = max([x.get("round", 0) for x in g["rounds"]], default=0)
+        self.bot.changed = True
+        return r
+
+    def restore_round(self, pid):
+        g = self.g
+        r = next((x for x in g.get("removed_rounds", []) if x.get("place") == pid), None)
+        if not r:
+            return None
+        g["removed_rounds"].remove(r)
+        if any(x.get("round") == r.get("round") for x in g["rounds"]):  # номер уже занят — даём следующий
+            r["round"] = g.get("round", 0) + 1
+        g["round"] = max(g.get("round", 0), r.get("round", 0))
+        g["rounds"].append(r)
+        g["rounds"].sort(key=lambda x: x.get("found_at") or 0)
+        self.bot.changed = True
+        return r
+
     def public(self):
         """Что показывать на сайте (кто прятал текущую крысу — секрет)."""
         g = self.g

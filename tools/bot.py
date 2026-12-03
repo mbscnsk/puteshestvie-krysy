@@ -660,7 +660,7 @@ class Bot:
 
     # ---------- «Мои места» и правка
     def my_places(self, msg, uid):
-        mine = [p for p in self.places if self.can_edit(uid, p)]
+        mine = [p for p in self.places if self.can_edit(uid, p) and not p.get("deleted")]
         if not mine:
             self.reply(msg, "Вы ещё не добавляли мест. Нажмите «➕ Добавить место» — я проведу по шагам.", markup=self.menu_kb())
             return
@@ -685,7 +685,8 @@ class Bot:
         rows = [[{"text": "✏️ Название", "callback_data": f"f:{i}:title"}, {"text": "📅 Дата", "callback_data": f"f:{i}:date"}],
                 [{"text": "📝 Описание", "callback_data": f"f:{i}:desc"}, {"text": "📍 Точка", "callback_data": f"f:{i}:geo"}],
                 [{"text": "📸 Добавить фото", "callback_data": f"f:{i}:photo"}, {"text": "🗑 Убрать фото", "callback_data": f"f:{i}:rm"}],
-                [{"text": "👀 Вернуть на сайт", "callback_data": f"f:{i}:show"} if hid else {"text": "🙈 Скрыть с сайта", "callback_data": f"f:{i}:hide"}],
+                [{"text": "👀 Вернуть на сайт", "callback_data": f"f:{i}:show"} if hid else {"text": "🙈 Скрыть с сайта", "callback_data": f"f:{i}:hide"},
+                 {"text": "❌ Удалить место", "callback_data": f"f:{i}:del"}],
                 [{"text": "🗺 Открыть карту", "web_app": {"url": SITE}}]]
         if msg["chat"]["type"] != "private":
             rows = rows[:-1]
@@ -775,6 +776,18 @@ class Bot:
             self.card(msg, p)
         elif parts[0] in ("x", "u") and len(parts) == 3:
             self.photo_remove(msg, p, parts[2], undo=parts[0] == "u")
+        elif parts[0] == "d":  # удаление: с сайта, из «Моих мест», а находка — и из хроники пряток
+            p["show"], p["deleted"] = False, int(time.time())
+            r = self.game.drop_round(p["id"])
+            self.touched(p, "удалено" + (" (находка убрана из хроники)" if r else ""))
+            self.reply(msg, f"🗑 «{p['title']}» удалено" + (" вместе с находкой в хронике" if r else "") + ".",
+                       markup={"inline_keyboard": [[{"text": "↩️ Вернуть", "callback_data": f"r:{p['id']}"}]]})
+        elif parts[0] == "r":
+            p["show"] = True
+            p.pop("deleted", None)
+            r = self.game.restore_round(p["id"])
+            self.touched(p, "возвращено" + (" (с находкой в хронике)" if r else ""))
+            self.reply(msg, f"↩️ «{p['title']}» снова на месте.", markup=self.menu_kb())
         elif parts[0] == "h":
             p["show"] = False
             self.touched(p, "скрыто с сайта")
@@ -784,6 +797,12 @@ class Bot:
             if f == "hide":
                 self.reply(msg, f"Скрыть «{p['title']}» с сайта? Ничего не удалится, вернуть можно в любой момент.",
                            markup={"inline_keyboard": [[{"text": "🙈 Да, скрыть", "callback_data": f"h:{p['id']}"},
+                                                        {"text": "Нет", "callback_data": f"e:{p['id']}"}]]})
+            elif f == "del":
+                found = any(r.get("place") == p["id"] for r in self.game.g.get("rounds", []))
+                self.reply(msg, f"Удалить «{p['title']}»? Пропадёт с сайта и из «Моих мест»" +
+                           (", находка уберётся из хроники пряток и статистики" if found else "") + ".",
+                           markup={"inline_keyboard": [[{"text": "🗑 Да, удалить", "callback_data": f"d:{p['id']}"},
                                                         {"text": "Нет", "callback_data": f"e:{p['id']}"}]]})
             elif f == "rm":
                 self.photo_list(msg, p)
