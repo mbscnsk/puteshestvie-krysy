@@ -340,6 +340,7 @@ body:has(.lb.open) .tabbar,body:has(.sheet.open) .tabbar{transform:translate(-50
 .ch:hover{transform:translateY(-3px) rotate(-.4deg)}
 .ch .ph{flex:none;width:72px;height:72px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,var(--bg2)),color-mix(in srgb,var(--teal) 20%,var(--bg2)));display:grid;place-items:center;font-size:30px}
 .ch .ph img{width:100%;height:100%;object-fit:cover}
+.ch .ph.duo{width:112px;display:grid;grid-template-columns:1fr 1fr;gap:2px}/* две фотки находки — рядом */
 .ch .r{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
 .ch q{display:block;font-weight:700;margin:2px 0 4px;line-height:1.25;quotes:"«" "»"}
 .ch small{color:var(--muted);font-size:12px;line-height:1.35;display:block}
@@ -1040,7 +1041,7 @@ document.querySelectorAll('.place').forEach(el=>io2.observe(el));
   if(hidden&&G.hidden_at){$('#gSub').innerHTML='Прячется уже <span class="g-timer" id="gTimer"></span>. Кто прятал — секрет!';
     const t=()=>{const el=$('#gTimer');if(el)el.textContent=dur(Date.now()/1000-G.hidden_at)};t();setInterval(t,1000)}
   else $('#gSub').textContent=G.found_at?'Её недавно нашли — пора спрятать снова!':'Спрячьте её где-нибудь — и пусть другие ищут.';
-  $('#gBtns').innerHTML=hidden?'<button class="btn-game found" data-k="found">🎉 Я нашёл!</button>':'<button class="btn-game" data-k="hide">🙈 Я спрятал</button>';
+  $('#gBtns').innerHTML=hidden?'<button class="btn-game found" data-k="found">🎉 Я нашёл!</button>':'<button class="btn-game" data-k="hide">🙈 Я спрятал</button><button class="btn-game found" data-k="found">🎉 Я нашёл!</button>';
   const rounds=(G.rounds||[]).slice().reverse();
   const pi=id=>P.findIndex(p=>p.id===id);
   if(rounds.length){const r=rounds[0],i=pi(r.place),ph=i>=0&&P[i].photos[0];const L=$('#gLast');L.hidden=false;
@@ -1056,8 +1057,8 @@ document.querySelectorAll('.place').forEach(el=>io2.observe(el));
         '<div class="fc"><h4>🏆 Рекорды</h4><div class="rec">Всего раундов: <b>'+st.total+'</b>'+
         (st.fastest?'<br>⚡ Быстрее всех нашёл(ла): <b>'+esc(st.fastest.who)+'</b> — за '+human(st.fastest.sec):'')+
         (st.longest&&st.total>1?'<br>🕵️ Лучше всех спрятал(а): <b>'+esc(st.longest.who)+'</b> — искали '+human(st.longest.sec):'')+'</div></div>'}
-    $('#chron').innerHTML=rounds.map(r=>{const i=pi(r.place),ph=i>=0&&P[i].photos[0];const took=r.found_at&&r.hidden_at?human(r.found_at-r.hidden_at):'';
-      return '<div class="ch" data-i="'+i+'"><div class="ph">'+(ph?'<img loading="lazy" src="'+ph.src+'" alt="">':'🐀')+'</div><div><div class="r">Раунд '+r.round+(i>=0&&P[i].date?' · '+esc(P[i].date):'')+'</div>'+
+    $('#chron').innerHTML=rounds.map(r=>{const i=pi(r.place),ph=i>=0&&P[i].photos[0],ph2=i>=0&&P[i].photos[1];const took=r.found_at&&r.hidden_at?human(r.found_at-r.hidden_at):'';
+      return '<div class="ch" data-i="'+i+'"><div class="ph'+(ph2?' duo':'')+'">'+(ph?'<img loading="lazy" src="'+ph.src+'" alt="">':'🐀')+(ph2?'<img loading="lazy" src="'+ph2.src+'" alt="">':'')+'</div><div><div class="r">Раунд '+r.round+(i>=0&&P[i].date?' · '+esc(P[i].date):'')+'</div>'+
         (r.caption?'<q>'+esc(r.caption)+'</q>':'<q>Крыса найдена!</q>')+'<small>🙈 '+esc(r.hidden_name)+' → 🎉 '+esc(r.finder)+(took?'<br>⏱ искали '+took:'')+'</small></div></div>'}).join('');
     $('#chron').addEventListener('click',e=>{const c=e.target.closest('.ch');if(c&&+c.dataset.i>=0){$('#route').scrollIntoView({behavior:'smooth'});setTimeout(()=>select(+c.dataset.i,{fly:true}),500)}});
     io.observe($('#chron-sec .sec-head'))}
@@ -1069,7 +1070,7 @@ document.querySelectorAll('.place').forEach(el=>io2.observe(el));
     nohide:{e:'🤷',h:'Крысу никто не прятал',p:'Сейчас искать некого. Может, спрячешь её сам?',ul:[],ok:'🙈 Я спрятал',cls:'',next:'hide'},
     nofound:{e:'🔎',h:'Крыса уже спрятана',p:'Сначала её нужно найти! Если нашёл — жми «Я нашёл».',ul:[],ok:'🎉 Я нашёл',cls:'found',next:'found'}};
   function open(k){
-    if(k==='hide'&&hidden)k='nofound'; if(k==='found'&&!hidden)k='nohide';
+    if(k==='hide'&&hidden)k='nofound'; /* «Я нашёл» можно и без «Я спрятал»: не все отмечают, что спрятали */
     const t=TXT[k];haptic('light');
     card.innerHTML='<div class="sheet-emoji">'+t.e+'</div><h3>'+t.h+'</h3><p>'+t.p+'</p>'+(t.ul.length?'<ul>'+t.ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+
       '<div class="sheet-btns"><button class="ok '+t.cls+'">'+t.ok+'</button><button class="no">Отмена</button></div>';

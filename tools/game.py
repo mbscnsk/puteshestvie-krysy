@@ -11,6 +11,7 @@
 • По средам после 10:00 по Норильску — короткое напоминание, всегда разное и не выдающее, спрятана ли крыса.
 """
 import datetime
+import os
 import random
 
 NRS = datetime.timezone(datetime.timedelta(hours=7))  # время Норильска
@@ -135,8 +136,8 @@ class Game:
     def buttons(self):
         if self.g["status"] == "hidden":
             row = [{"text": "🎉 Я нашёл крысу!", "url": self.link("found")}]
-        else:
-            row = [{"text": "🙈 Я спрятал крысу", "url": self.link("hide")}]
+        else:  # «Я нашёл» — и когда никто не нажимал «Я спрятал»
+            row = [{"text": "🙈 Я спрятал", "url": self.link("hide")}, {"text": "🎉 Я нашёл", "url": self.link("found")}]
         return {"inline_keyboard": [row, [{"text": "🗺 Карта и летопись", "url": self.link()}]]}
 
     def home(self):
@@ -212,34 +213,61 @@ class Game:
 
     def start_found(self, msg):
         uid = str(msg["from"]["id"])
-        if self.g["status"] != "hidden":
-            self.bot.reply(msg, "🤷 Крысу сейчас никто не прятал — искать некого. Спрячьте её! Кнопка «🙈 Я спрятал» — в мини-приложении.")
-            return
-        if uid == self.g.get("hidden_by"):
+        # «Я спрятал» нажимают не все: найти можно и крысу, которую никто не отметил спрятанной
+        if self.g["status"] == "hidden" and uid == self.g.get("hidden_by"):
             self.bot.reply(msg, "😏 Ты же сам её спрятал! Пусть ищут другие.")
             return
         self.g["hunt"][uid] = msg["date"]
         self.bot.changed = True
-        self.bot.reply(msg, "📸 Пришли фото найденной крысы с подписью.")
+        self.bot.reply(msg, "📸 Пришли фото найденной крысы с подписью. Можно несколько.")
 
     def hunting(self, uid, ts):
         t = self.g.get("hunt", {}).get(uid)
-        return self.g["status"] == "hidden" and t is not None and ts - t < 6 * 3600
+        return t is not None and ts - t < 6 * 3600
 
     # ---------- фото находки: сначала переспрашиваем про комментарий
     def photo_in(self, msg, file_id, unique, caption):
         """Фото найденной крысы. Объявление не шлём сразу: убеждаемся, что есть комментарий."""
         uid = str(msg["from"]["id"])
         keep = {k: msg[k] for k in ("message_id", "date", "chat", "from", "message_thread_id") if k in msg}
-        old = self.g.get("pending") or {}
-        self.g["pending"] = {"uid": uid, "msg": keep, "file_id": file_id, "unique": unique, "caption": (caption or "").strip(),
-                             "coords": old.get("coords") if old.get("uid") == uid else None, "t": msg["date"]}
+        caption = (caption or "").strip()
+        grp = msg.get("media_group_id")
+        p = self.pending_for(uid, msg["date"])
+        if p:  # ещё одно фото к той же находке (альбом или следом) — копим, до 10
+            if all(x[1] != unique for x in p["photos"]) and len(p["photos"]) < 10:
+                p["photos"].append([file_id, unique])
+            if p.get("await_text"):  # ждём комментарий — фото просто добавляем
+                p["t"] = msg["date"]
+                self.bot.changed = True
+                if not (grp and grp == p.get("group")):
+                    p["group"] = grp
+                    self.bot.reply(msg, f"📸 Добавил, фото: {len(p['photos'])}. Жду комментарий.")
+                return
+            if caption and not p["caption"]:
+                p["caption"] = caption
+            p["t"] = msg["date"]
+            self.bot.changed = True
+            if grp and grp == p.get("group"):
+                return  # альбом: переспросим один раз — на первое фото
+            p["group"] = grp
+            self.ask_caption(msg)
+            return
+        self.g["pending"] = {"uid": uid, "msg": keep, "photos": [[file_id, unique]], "caption": caption, "group": grp,
+                             "coords": p.get("coords") if p else None, "t": msg["date"]}
         self.bot.changed = True
         self.ask_caption(msg)
 
     def ask_caption(self, msg):
         p = self.g["pending"]
-        if p["caption"]:
+        n = len(p["photos"])
+        if n > 1:  # фото пришли альбомом — подпись могла прийти позже, но спрашиваем уже сейчас
+            self.bot.reply(msg, f"📸 Фото: {n}." + (f" Комментарий: «{p['caption'][:300]}». Отправляем?" if p["caption"] else
+                                                    " Ты точно отправил комментарий к ним?"),
+                           markup={"inline_keyboard": [[{"text": "✅ Да", "callback_data": "gf:ok"},
+                                                        {"text": "✏️ Другой", "callback_data": "gf:edit"}]]} if p["caption"] else
+                           {"inline_keyboard": [[{"text": "✍️ Нет, не отправил", "callback_data": "gf:edit"}],
+                                                [{"text": "Отправить без комментария", "callback_data": "gf:ok"}]]})
+        elif p["caption"]:
             self.bot.reply(msg, f"📸 Комментарий: «{p['caption'][:300]}». Отправляем?",
                            markup={"inline_keyboard": [[{"text": "✅ Да", "callback_data": "gf:ok"},
                                                         {"text": "✏️ Другой", "callback_data": "gf:edit"}]]})
@@ -250,7 +278,7 @@ class Game:
 
     def pending_for(self, uid, ts):
         p = self.g.get("pending")
-        if not p or p["uid"] != uid or self.g["status"] != "hidden":
+        if not p or p["uid"] != uid:
             return None
         if ts - p["t"] > 6 * 3600:
             self.g.pop("pending", None)
@@ -289,46 +317,85 @@ class Game:
 
     def finish(self, p):
         self.g.pop("pending", None)
-        self.found(p["msg"], p["file_id"], p["unique"], p["caption"], hint=p.get("coords"))
+        photos = p.get("photos") or [[p["file_id"], p["unique"]]]
+        self.found(p["msg"], photos[0][0], photos[0][1], p["caption"], hint=p.get("coords"), more=photos[1:])
 
-    def found(self, msg, file_id, unique, caption, hint=None):
+    def collage(self, place):
+        """Несколько фото находки → один снимок для объявления (2 — рядом, 3–4 — сеткой). None — если фото одно."""
+        from bot import ROOT
+        srcs = [os.path.join(ROOT, ph["src"]) for ph in place.get("photos", [])[:4] if os.path.exists(os.path.join(ROOT, ph["src"]))]
+        if len(srcs) < 2:
+            return None
+        try:
+            from PIL import Image, ImageOps
+            ims = [ImageOps.exif_transpose(Image.open(x)).convert("RGB") for x in srcs]
+            gap, bg = 10, (20, 22, 36)
+            if len(ims) == 2:  # рядом, одной высоты
+                H = 1000
+                ims = [im.resize((max(1, round(im.width * H / im.height)), H)) for im in ims]
+                out = Image.new("RGB", (ims[0].width + ims[1].width + gap, H), bg)
+                out.paste(ims[0], (0, 0)); out.paste(ims[1], (ims[0].width + gap, 0))
+            else:  # сетка 2×2 из квадратов
+                C = 700
+                ims = [ImageOps.fit(im, (C, C)) for im in ims]
+                rows = 1 if len(ims) <= 2 else 2
+                out = Image.new("RGB", (2 * C + gap, rows * C + (rows - 1) * gap), bg)
+                for k, im in enumerate(ims):
+                    out.paste(im, ((k % 2) * (C + gap), (k // 2) * (C + gap)))
+                if len(ims) == 3:  # третье — на всю ширину нижнего ряда, без пустой клетки
+                    wide = ImageOps.fit(ImageOps.exif_transpose(Image.open(srcs[2])).convert("RGB"), (2 * C + gap, C))
+                    out.paste(wide, (0, C + gap))
+            if max(out.size) > 2000:
+                out.thumbnail((2000, 2000))
+            rel = f"photos/{place['id']}/collage.jpg"
+            out.save(os.path.join(ROOT, rel), "JPEG", quality=85)
+            return rel
+        except Exception as e:
+            print("Коллаж не собрался:", e)
+            return None
+
+    def found(self, msg, file_id, unique, caption, hint=None, more=()):
         """Фото найденной крысы: закрываем раунд, добавляем место на карту, объявляем в «норе»."""
         uid = str(msg["from"]["id"])
         g = self.g
         g["round"] = g.get("round", 0) + 1
         finder = self.name(msg)
-        took = days_text(msg["date"] - g.get("hidden_at", msg["date"]))
+        was_hidden = g["status"] == "hidden"  # нашли, хотя «Я спрятал» никто не нажимал
+        hider = g.get("hidden_name", "?") if was_hidden else "🤫 тайный прятальщик"
+        took = days_text(msg["date"] - g["hidden_at"]) if was_hidden and g.get("hidden_at") else None
         from bot import parse_caption
         title, date, desc, coords = parse_caption(caption or "")
         dt = datetime.datetime.fromtimestamp(msg["date"], NRS).strftime("%d.%m.%Y")
         place = self.bot.new_place(msg, f"Нашлась #{g['round']}" + (f": {title}" if title else ""), dt,
-                                   ((caption or "").strip() + "\n" if caption else "") + f"Нашёл(ла): {finder} · прятал(а): {g.get('hidden_name', '?')} · искали {took}",
+                                   ((caption or "").strip() + "\n" if caption else "") + f"Нашёл(ла): {finder} · прятал(а): {hider}" + (f" · искали {took}" if took else ""),
                                    coords)
         place["icon"] = "🎉"
         if not coords and hint:
             coords = tuple(hint)
             place["lat"], place["lon"] = coords
         self.bot.state["last"][uid] = {"id": place["id"], "t": msg["date"]}
-        try:
-            self.bot.add_photo(place, file_id, unique)
-        except Exception as e:
-            print("Фото находки не скачалось:", e)
+        for fid, un in [(file_id, unique), *[tuple(x) for x in more]]:
+            try:
+                self.bot.add_photo(place, fid, un)
+            except Exception as e:
+                print("Фото находки не скачалось:", e)
         if not coords and getattr(self.bot, "last_gps", None):
             coords = self.bot.last_gps  # геометка из фото, отправленного файлом
             place["lat"], place["lon"] = coords
-        g["rounds"].append({"round": g["round"], "hidden_name": g.get("hidden_name", "?"), "finder": finder,
-                            "hidden_at": g.get("hidden_at"), "found_at": msg["date"], "caption": (caption or "")[:200],
+        g["rounds"].append({"round": g["round"], "hidden_name": hider, "finder": finder,
+                            "hidden_at": g.get("hidden_at") if was_hidden else None, "found_at": msg["date"], "caption": (caption or "")[:200],
                             "place": place["id"]})
         g.update(status="free", hunt={}, found_at=msg["date"], found_name=finder)
         self.bot.history = [h for h in self.bot.history if not (h.get("place") == place["id"] and h.get("kind") in ("place", "photo"))]
         self.bot.log("🎉", f"нашёл(ла) крысу! Прятал(а): {g['rounds'][-1]['hidden_name']}", place["id"], "found")
-        for k in ("hidden_by", "hidden_at"):
+        for k in ("hidden_by", "hidden_at", "hidden_name"):
             g.pop(k, None)
         self.bot.changed = True
         head = self.pick("found", FOUND).format(finder=finder)
         text = head + (f"\n\n«{caption.strip()}»" if caption and caption.strip() else "") + \
-            f"\n\n🙈 Прятал(а): {g.get('hidden_name', '?')}\n⏱ Искали: {took}"
-        g["news"] = {"text": text, "photo": place["photos"][0]["src"] if place.get("photos") else file_id, "t": msg["date"]}
+            f"\n\n🙈 Прятал(а): {hider}" + (f"\n⏱ Искали: {took}" if took else "")
+        cover = self.collage(place) or (place["photos"][0]["src"] if place.get("photos") else file_id)
+        g["news"] = {"text": text, "photo": cover, "t": msg["date"]}
         if coords:  # точка уже есть — спрашивать нечего, объявляем
             self.send_news()
             self.bot.reply(msg, "🏆 Засчитано! Место на карте.", markup=self.bot.menu_kb() if msg["chat"]["type"] == "private" else None)
