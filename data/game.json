@@ -1,9 +1,9 @@
 {
  "status": "free",
  "hidden_at": null,
- "found_at": 1796201216,
- "found_name": "Simax Art",
- "round": 1,
+ "found_at": 1796302602,
+ "found_name": "Viktor B.",
+ "round": 2,
  "rounds": [
   {
    "round": 1,
@@ -13,19 +13,36 @@
    "found_at": 1796201216,
    "caption": "",
    "place": "tg50"
+  },
+  {
+   "round": 2,
+   "hidden_name": "🤫 тайный прятальщик",
+   "finder": "Viktor B.",
+   "hidden_at": null,
+   "found_at": 1796302602,
+   "caption": "Крыса-солистка: после репетиции по вокалу тихо сидела в портфеле — между ноутбуком и нотами, видимо, учила партию. Дома распелась так, что пришлось отправить её в стирку: отжим на 800 оборотов, вибрат",
+   "place": "tg99000001"
   }
  ],
  "stats": {
-  "total": 1,
+  "total": 2,
   "hiders": [
    [
     "VLADLEN",
+    1
+   ],
+   [
+    "🤫 тайный прятальщик",
     1
    ]
   ],
   "finders": [
    [
     "Simax Art",
+    1
+   ],
+   [
+    "Viktor B.",
     1
    ]
   ],
