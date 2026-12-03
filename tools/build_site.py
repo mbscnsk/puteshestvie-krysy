@@ -40,7 +40,9 @@ def sort_key(p):
 def build(inline_path=None):
     settings = load("settings.json", {})
     regions = load("regions.json", [])
-    places = [p for p in load("places.json", []) if p.get("show", True)]
+    allp = load("places.json", [])
+    places = [p for p in allp if p.get("show", True)]
+    hidden = {p.get("id") for p in allp if not p.get("show", True)}  # удалённые/скрытые места не показываем и в ленте
     places.sort(key=sort_key)
 
     def photo_src(ph):
@@ -71,7 +73,7 @@ def build(inline_path=None):
         "places": out, "labels": regions,
         "cover": (photo_src({"src": cover}) if cover else None),
         "game": load("game.json", None),
-        "history": load("history.json", [])[-80:],
+        "history": [h for h in load("history.json", []) if h.get("place") not in hidden][-80:],
         "preview": {k: v for k, v in (load("map_preview.json", {}) or {}).items() if k != "key"} or None,
         "built": datetime.datetime.utcnow().replace(tzinfo=datetime.timezone.utc).astimezone(
             datetime.timezone(datetime.timedelta(hours=7))).strftime("%d.%m.%Y %H:%M"),  # время Норильска
