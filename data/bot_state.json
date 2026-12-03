@@ -78,13 +78,5 @@
   "tg50": "1365316740"
  },
  "await_date": {},
- "flow": {
-  "217481": {
-   "kind": "edit",
-   "pid": "tg7",
-   "field": "date",
-   "t": 1796202405,
-   "photos": 0
-  }
- }
+ "flow": {}
 }
