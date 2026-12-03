@@ -366,7 +366,7 @@ class Game:
         from bot import parse_caption
         title, date, desc, coords = parse_caption(caption or "")
         dt = datetime.datetime.fromtimestamp(msg["date"], NRS).strftime("%d.%m.%Y")
-        place = self.bot.new_place(msg, f"Нашлась #{g['round']}" + (f": {title}" if title else ""), dt,
+        place = self.bot.new_place(msg, title or "Крыса нашлась", dt,
                                    ((caption or "").strip() + "\n" if caption else "") + f"Нашёл(ла): {finder} · прятал(а): {hider}" + (f" · искали {took}" if took else ""),
                                    coords)
         place["icon"] = "🎉"

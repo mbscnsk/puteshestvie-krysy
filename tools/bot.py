@@ -999,8 +999,8 @@ class Bot:
                                      "address": f"{p.get('icon', '')} {p['title']}".strip()})
             return
         if text.startswith("/list"):
-            lines = [f"{p.get('n')}. {p.get('icon', '')} {p.get('title')}" + ("" if p.get("lat") is not None else " (нет точки)")
-                     + (f" — фото: {len(p.get('photos', []))}" if p.get("photos") else "") for p in self.places if p.get("show", True)]
+            lines = [f"{k}. {p.get('icon', '')} {p.get('title')}" + ("" if p.get("lat") is not None else " (нет точки)")
+                     + (f" — фото: {len(p.get('photos', []))}" if p.get("photos") else "") for k, p in enumerate([q for q in self.places if q.get("show", True)], 1)]
             self.reply(msg, "Места на сайте:\n" + "\n".join(lines[-60:]))
             return
         if text.startswith("/allow"):

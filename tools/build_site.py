@@ -52,6 +52,7 @@ def build(inline_path=None):
     out = []
     for p in places:
         q = {k: p.get(k) for k in ("id", "n", "title", "date", "desc", "icon", "lat", "lon")}
+        q["n"] = str(len(out) + 1)  # номер на сайте — по порядку видимых мест: скрыли/удалили место — номера сдвигаются сами
         for k in ("id", "n", "title", "date", "desc", "icon"):
             q[k] = "" if q[k] is None else str(q[k])
         q["photos"] = [{"src": photo_src(ph), "w": ph.get("w", 4), "h": ph.get("h", 3)}
