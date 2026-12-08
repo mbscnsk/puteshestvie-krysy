@@ -38,15 +38,25 @@ def api(method, **params):
     data = urllib.parse.urlencode({k: (json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v)
                                    for k, v in params.items()}).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{method}", data=data)
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            res = json.loads(r.read().decode())
-    except urllib.error.HTTPError as e:  # показываем объяснение Telegram (без токена)
+    for attempt in range(3):  # «слишком часто» (429) и обрыв связи — подождать и повторить
         try:
-            desc = json.loads(e.read().decode()).get("description", "")
-        except Exception:
-            desc = ""
-        raise RuntimeError(f"{method}: {e.code} {desc}") from None
+            with urllib.request.urlopen(req, timeout=60) as r:
+                res = json.loads(r.read().decode())
+            break
+        except urllib.error.HTTPError as e:  # показываем объяснение Telegram (без токена)
+            try:
+                body = json.loads(e.read().decode())
+            except Exception:
+                body = {}
+            if e.code == 429 and attempt < 2:
+                time.sleep(min(int((body.get("parameters") or {}).get("retry_after", 5)), 30) + 1)
+                continue
+            raise RuntimeError(f"{method}: {e.code} {body.get('description', '')}") from None
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            if attempt < 2:
+                time.sleep(3 * (attempt + 1))
+                continue
+            raise RuntimeError(f"{method}: нет связи с Telegram ({e})") from None
     if not res.get("ok"):
         raise RuntimeError(f"{method}: {res}")
     return res["result"]
@@ -1210,7 +1220,11 @@ class Bot:
         except Exception as e:
             print("Настройка бота не удалась (повторю в следующий раз):", e)
         t0 = time.time()
-        ups = api("getUpdates", offset=self.state.get("offset", 0), timeout=0, allowed_updates=ALLOWED)
+        try:
+            ups = api("getUpdates", offset=self.state.get("offset", 0), timeout=0, allowed_updates=ALLOWED)
+        except RuntimeError as e:  # временный сбой Telegram — не «падаем» (иначе письмо о сбое), заберём через минуту
+            print("Telegram недоступен, пропускаю запуск:", e)
+            return
         self.process(ups)
         total = len(ups)
         if live and (self.saw_private or self.state.get("flow")):
