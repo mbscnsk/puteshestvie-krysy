@@ -59,7 +59,8 @@
   "hunt": {},
   "used": {
    "sad": [
-    4
+    4,
+    0
    ],
    "hide": [
     1
@@ -69,7 +70,7 @@
     9
    ]
   },
-  "last_remind": "2026-12-02",
+  "last_remind": "2026-12-09",
   "intro": 1,
   "found_at": 1796302602,
   "found_name": "Viktor B."
